@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hybrid Renewable Energy Microgrid System — Intelligence Platform</title>
+  <meta name="description" content="AI-powered renewable energy planning platform. Generate detailed solar system recommendations, cost breakdowns, and ROI analysis for any site in seconds.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     NAV
+══════════════════════════════════════ -->
+<nav class="nav">
+  <a class="nav__brand" href="#">
+    <div class="nav__logo">
+      <!-- Leaf / energy icon -->
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+           stroke="#b8861a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 22 L22 2"/>
+        <path d="M22 2 C22 2 14 2 8 8 C2 14 2 22 2 22 C2 22 10 20 16 14 C22 8 22 2 22 2Z"/>
+      </svg>
+    </div>
+    <span class="nav__wordmark">Hybrid<span>Microgrid</span>System</span>
+  </a>
+
+  <nav class="nav__links">
+    <a class="nav__link" href="#">About</a>
+    <a class="nav__cta" href="#">Request Demo</a>
+    <a class="nav__cta" href="dashboard.html">Login</a>
+
+  </nav>
+</nav>
+
+
+<!-- ══════════════════════════════════════
+     HERO
+══════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero__inner">
+
+    <div class="hero__badge">
+      <div class="hero__badge-dot"></div>
+      AI-Powered Hybrid Microgrid Intelligence
+    </div>
+
+    <h1 class="hero__title display">
+      Plan your path to<br>
+      <span class="hero__title--accent">clean energy</span> with precision
+    </h1>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     PAGE CONTENT
+══════════════════════════════════════ -->
+<main class="page">
+
+
+  <!-- ── SECTION 1: INPUT ── -->
+  <div class="sec-block fade-up">
+    <div class="sec-head">
+      <h2 class="sec-head__title">Planner Input Panel</h2>
+      <span class="sec-head__tag" style="margin-left:auto;font-size:12px;color:var(--coal-40);">
+        Fields marked * are required
+      </span>
+    </div>
+
+    <div class="card">
+      <div class="form__body">
+        <div class="fields-grid">
+
+          <!-- City -->
+          <div class="form__group field-full">
+            <label class="form__label" for="city">
+              City / Location <span class="form__req">*</span>
+            </label>
+            <input class="form__input" id="city" type="text"
+                   placeholder="e.g. Chennai, Tamil Nadu" autocomplete="off">
+          </div>
+
+          <!-- Demand -->
+          <div class="form__group">
+            <label class="form__label" for="demand">
+              Monthly Energy Demand <span class="form__req">*</span>
+              <span class="form__hint">kWh / month</span>
+            </label>
+            <input class="form__input" id="demand" type="number"
+                   placeholder="e.g. 10,000" min="1">
+          </div>
+
+          <!-- Target % -->
+          <div class="form__group">
+            <label class="form__label" for="target_pct">
+              Target Renewable Percentage <span class="form__req">*</span>
+              <span class="form__hint">%</span>
+            </label>
+            <input class="form__input" id="target_pct" type="number"
+                   placeholder="e.g. 50" min="1" max="100">
+          </div>
+
+          <!-- Roof area -->
+          <div class="form__group">
+            <label class="form__label" for="roof_area">
+              Available Roof Area <span class="form__req">*</span>
+              <span class="form__hint">m&sup2;</span>
+            </label>
+            <input class="form__input" id="roof_area" type="number"
+                   placeholder="e.g. 500" min="1">
+          </div>
+
+          <!-- Budget -->
+          <div class="form__group">
+            <label class="form__label" for="budget">
+              Available Budget <span class="form__req">*</span>
+              <span class="form__hint">INR</span>
+            </label>
+            <input class="form__input" id="budget" type="number"
+                   placeholder="e.g. 5,000,000" min="1">
+          </div>
+
+          <!-- Panel Rating -->
+          <div class="form__group field-full">
+            <label class="form__label" for="panel_rating">
+              Panel Rating <span class="form__req">*</span>
+              <span class="form__hint">Select module wattage</span>
+            </label>
+            <div class="panel-options" id="panelOptions">
+              <label class="panel-option">
+                <input type="radio" name="panel_rating" value="330" class="panel-radio">
+                <span class="panel-option__body">
+                  <span class="panel-option__watt">330 W</span>
+                  <span class="panel-option__desc">Poly-crystalline · Budget</span>
+                </span>
+              </label>
+              <label class="panel-option">
+                <input type="radio" name="panel_rating" value="400" class="panel-radio">
+                <span class="panel-option__body">
+                  <span class="panel-option__watt">400 W</span>
+                  <span class="panel-option__desc">Mono-PERC · Standard</span>
+                </span>
+              </label>
+              <label class="panel-option selected">
+                <input type="radio" name="panel_rating" value="550" class="panel-radio" checked>
+                <span class="panel-option__body">
+                  <span class="panel-option__watt">550 W</span>
+                  <span class="panel-option__desc">Mono-PERC Hi-MO · Recommended</span>
+                </span>
+              </label>
+              <label class="panel-option">
+                <input type="radio" name="panel_rating" value="650" class="panel-radio">
+                <span class="panel-option__body">
+                  <span class="panel-option__watt">650 W</span>
+                  <span class="panel-option__desc">TOPCon Bifacial · Premium</span>
+                </span>
+              </label>
+              <label class="panel-option">
+                <input type="radio" name="panel_rating" value="730" class="panel-radio">
+                <span class="panel-option__body">
+                  <span class="panel-option__watt">730 W</span>
+                  <span class="panel-option__desc">HJT Bifacial · High-efficiency</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Optional fields -->
+        <div class="optional-section">
+          <div class="optional-label">Optional Details</div>
+          <div class="fields-grid">
+
+            <div class="form__group">
+              <label class="form__label" for="ground_area">
+                Available Ground Area
+                <span class="form__hint">m&sup2;</span>
+              </label>
+              <input class="form__input" id="ground_area" type="number"
+                     placeholder="For ground-mounted arrays" min="0">
+            </div>
+
+            <div class="form__group">
+              <label class="form__label" for="floors">
+                Building Height / Floors
+              </label>
+              <input class="form__input" id="floors" type="number"
+                     placeholder="Number of floors" min="1">
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="form__footer">
+        <div class="form__footnote">
+          <svg class="form__footnote-icon" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          Data is processed securely and never stored on our servers.
+        </div>
+
+        <button class="btn btn--primary" id="genBtn" onclick="generatePlan()">
+          <span id="btnLabel">Generate Renewable Plan</span>
+          <div class="spinner" id="spinner"></div>
+          <!-- Arrow icon -->
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2.2"
+               stroke-linecap="round" stroke-linejoin="round"
+               id="btnArrow">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div><!-- /sec-block 1 -->
+
+
+  <!-- ══════════════════════════════════════
+       RESULTS (hidden until generated)
+  ══════════════════════════════════════ -->
+  <div class="results-area" id="resultsArea">
+
+
+    <!-- ── SECTION 2: RECOMMENDATION ── -->
+    <div class="sec-block">
+      <div class="sec-head">
+        <h2 class="sec-head__title">Renewable Recommendation Results</h2>
+        <span class="sec-head__tag sec-head__tag--ready" id="planTag"></span>
+      </div>
+
+      <!-- Metric cards -->
+      <div class="rec-grid" id="recGrid"></div>
+
+      <!-- Rooftop / Ground area breakdown -->
+      <div class="area-breakdown card" id="areaBreakdown" style="display:none;"></div>
+
+      <!-- Wind Turbine Recommendations (shown only when wind is Recommended) -->
+      <div class="wind-section" id="windSection" style="display:none;">
+        <div class="wind-section__head">
+          <div class="wind-section__title">Wind Turbine Options</div>
+          <div class="wind-section__sub" id="windSubtitle"></div>
+        </div>
+        <div class="wind-grid" id="windGrid"></div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-grid">
+
+        <!-- Line chart -->
+        <div class="card">
+          <div class="chart-card__inner">
+            <div class="chart-card__title">24-Hour Generation Profile</div>
+            <div class="chart-card__sub">Estimated output across a representative day</div>
+            <div class="chart-canvas-wrap">
+              <canvas id="lineChart"></canvas>
+            </div>
+            <div class="chart-legend">
+              <div class="legend-item">
+                <div class="legend-swatch" style="background:#b8861a;"></div>
+                Solar Generation
+              </div>
+              <div class="legend-item">
+                <div class="legend-swatch" style="background:#1557a0;"></div>
+                Wind Generation
+              </div>
+              <div class="legend-item">
+                <div class="legend-swatch"
+                     style="background:#b83232;
+                            background: repeating-linear-gradient(90deg,#b83232 0,#b83232 5px,transparent 5px,transparent 9px);
+                            height:2px; margin-top:4px;">
+                </div>
+                Load Demand
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Donut chart -->
+        <div class="card">
+          <div class="chart-card__inner">
+            <div class="chart-card__title">Energy Source Distribution</div>
+            <div class="chart-card__sub">Annual supply by source</div>
+            <div class="donut-wrap">
+              <canvas id="donutChart"></canvas>
+              <div class="donut-center">
+                <div class="donut-center__pct" id="donutCenter">—</div>
+                <div class="donut-center__label">Renewable</div>
+              </div>
+            </div>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+        </div>
+
+      </div><!-- /charts-grid -->
+    </div><!-- /sec-block 2 -->
+
+
+    <!-- ── SECTION 3: COST BREAKDOWN ── -->
+    <div class="sec-block">
+      <div class="sec-head">
+        <h2 class="sec-head__title">System Cost Breakdown</h2>
+      </div>
+
+      <div class="cost-layout">
+
+        <!-- Cost table -->
+        <div class="card cost-table-card">
+          <table>
+            <thead class="tbl-head">
+              <tr>
+                <th>Component</th>
+                <th>Cost (INR)</th>
+              </tr>
+            </thead>
+            <tbody id="costTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Financial summary card -->
+        <div class="fin-card" id="finCard"></div>
+
+      </div>
+    </div><!-- /sec-block 3 -->
+
+
+  </div><!-- /results-area -->
+
+</main>
+
+
+<!-- ══════════════════════════════════════
+     FOOTER
+══════════════════════════════════════ -->
+<footer class="page-footer">
+  <div class="page-footer__copy">
+    &copy; 2025 <strong>Hybrid Renewable Energy Microgrid System</strong>. All rights reserved.
+  </div>
+  <div class="page-footer__note">
+    Results are indicative estimates based on standard irradiance data for India.
+    Consult a certified solar engineer for detailed project assessment and final specifications.
+  </div>
+</footer>
+
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hybrid Renewable Energy Microgrid System — Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --coal:       #0c1520;
+  --coal-80:    #1c2a3a;
+  --coal-60:    #3a4f64;
+  --coal-40:    #6b8099;
+  --coal-20:    #a8bccc;
+  --coal-10:    #d6e1ea;
+  --coal-05:    #eef3f7;
+  --page-bg:    #f0f3f9;
+  --white:      #ffffff;
+  --gold:       #b8861a;
+  --gold-mid:   #d4a030;
+  --gold-light: #fdf3e0;
+  --blue:       #1557a0;
+  --blue-light: #deeaf8;
+  --teal:       #0e7c6a;
+  --teal-light: #d6f0eb;
+  --red:        #c0392b;
+  --red-light:  #fde8e6;
+  --amber:      #d97706;
+  --amber-light:#fef3c7;
+  --green:      #16a34a;
+  --green-light:#dcfce7;
+  --border:     #dbe3ec;
+  --border-soft:#e8eef4;
+  --shadow-xs:  0 1px 3px rgba(12,21,32,0.05);
+  --shadow-sm:  0 2px 10px rgba(12,21,32,0.07),0 1px 3px rgba(12,21,32,0.04);
+  --shadow-md:  0 6px 28px rgba(12,21,32,0.09),0 2px 8px rgba(12,21,32,0.05);
+  --r:    13px;
+  --r-sm: 8px;
+  --sidebar-w: 240px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family: "Times New Roman", Times, serif !important;background:var(--page-bg);color:var(--coal);-webkit-font-smoothing:antialiased;display:flex;min-height:100vh;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--page-bg);}
+::-webkit-scrollbar-thumb{background:var(--coal-20);border-radius:99px;}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:var(--coal);min-height:100vh;position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:100;flex-shrink:0;}
+.sb-brand{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,0.07);display:flex;align-items:center;gap:11px;}
+.sb-logo{width:34px;height:34px;background:linear-gradient(135deg,var(--gold),#c8921e);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sb-wordmark{font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:700;color:var(--white);letter-spacing:-0.3px;line-height:1.25;}
+.sb-wordmark span{color:var(--gold-mid);}
+.sb-site{padding:14px 20px 12px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.sb-site-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,0.25);margin-bottom:5px;}
+.sb-site-name{font-size:13px;font-weight:600;color:rgba(255,255,255,0.85);}
+.sb-site-meta{font-size:11.5px;color:rgba(255,255,255,0.35);margin-top:2px;}
+.sb-nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:2px;}
+.nav-sec-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,0.2);padding:10px 10px 6px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:var(--r-sm);cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,0.5);transition:all 0.16s;border:none;background:none;width:100%;text-align:left;}
+.nav-item svg{flex-shrink:0;opacity:0.55;transition:opacity 0.16s;}
+.nav-item:hover{background:rgba(255,255,255,0.06);color:rgba(255,255,255,0.85);}
+.nav-item:hover svg{opacity:0.85;}
+.nav-item.active{background:rgba(184,134,26,0.18);color:var(--gold-mid);}
+.nav-item.active svg{opacity:1;}
+.sb-status{padding:14px 20px;border-top:1px solid rgba(255,255,255,0.07);}
+.status-pill{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:rgba(255,255,255,0.55);}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,0.2);animation:pgreen 2s ease infinite;}
+@keyframes pgreen{0%,100%{box-shadow:0 0 0 3px rgba(34,197,94,0.2);}50%{box-shadow:0 0 0 6px rgba(34,197,94,0.06);}}
+.status-dot.warn{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,0.2);}
+
+/* MAIN */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-width:0;}
+
+/* TOPBAR */
+.topbar{height:62px;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(219,227,236,0.8);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:50;box-shadow:var(--shadow-xs);}
+.topbar-l{display:flex;flex-direction:column;gap:1px;}
+.topbar-title{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:700;color:var(--coal);letter-spacing:-0.3px;}
+.topbar-time{font-size:11.5px;color:var(--coal-40);}
+.topbar-r{display:flex;align-items:center;gap:12px;}
+.top-badge{font-size:12px;font-weight:600;padding:5px 12px;border-radius:99px;display:flex;align-items:center;gap:5px;}
+.badge-live{background:var(--green-light);color:var(--green);}
+.badge-warn{background:var(--amber-light);color:var(--amber);}
+.top-avatar{width:32px;height:32px;background:var(--coal);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--white);}
+.live-ticker{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--coal-40);}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pgreen 2s ease infinite;}
+
+/* TAB BAR */
+.tab-bar{background:var(--white);border-bottom:1px solid var(--border);padding:0 30px;display:flex;gap:0;overflow-x:auto;}
+.tab-btn{padding:13px 18px 11px;font-size:13px;font-weight:500;color:var(--coal-40);border:none;background:none;cursor:pointer;border-bottom:2.5px solid transparent;transition:all 0.16s;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.tab-btn svg{opacity:0.5;transition:opacity 0.16s;}
+.tab-btn:hover{color:var(--coal);}
+.tab-btn.active{color:var(--gold);border-bottom-color:var(--gold);font-weight:600;}
+.tab-btn.active svg{opacity:1;}
+
+/* PAGE BODY */
+.page-body{padding:26px 30px 60px;flex:1;}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* SECTION LABEL */
+.sec-lbl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--coal-20);margin-bottom:14px;margin-top:26px;}
+.sec-lbl:first-child{margin-top:0;}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.kpi-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px 16px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;transition:box-shadow 0.2s,transform 0.2s;}
+.kpi-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.kpi-gold::before{background:linear-gradient(90deg,var(--gold),var(--gold-mid));}
+.kpi-blue::before{background:linear-gradient(90deg,var(--blue),#3b82f6);}
+.kpi-teal::before{background:linear-gradient(90deg,var(--teal),#14b8a6);}
+.kpi-green::before{background:linear-gradient(90deg,var(--green),#4ade80);}
+.kpi-red::before{background:linear-gradient(90deg,var(--red),#f87171);}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.kpi-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--coal-40);}
+.kpi-icon{width:32px;height:32px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;}
+.kpi-val{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:700;color:var(--coal);letter-spacing:-0.5px;line-height:1;}
+.kpi-unit{font-size:12.5px;font-weight:500;color:var(--coal-40);margin-left:3px;}
+.kpi-delta{font-size:11.5px;font-weight:600;margin-top:7px;display:flex;align-items:center;gap:4px;}
+.d-up{color:var(--green);}
+.d-dn{color:var(--red);}
+.d-neutral{color:var(--coal-40);}
+
+/* FLOW CARD */
+.flow-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow-sm);padding:22px 26px;}
+.flow-title{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;color:var(--coal);margin-bottom:3px;}
+.flow-sub{font-size:12px;color:var(--coal-40);margin-bottom:22px;}
+.flow-diag{display:flex;align-items:center;justify-content:space-between;}
+.flow-node{display:flex;flex-direction:column;align-items:center;gap:7px;flex:0 0 auto;}
+.flow-circle{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.fc-solar{background:var(--gold-light);border:2px solid rgba(184,134,26,0.3);}
+.fc-wind{background:var(--blue-light);border:2px solid rgba(21,87,160,0.3);}
+.fc-grid{background:var(--coal-05);border:2px solid rgba(58,79,100,0.2);}
+.fc-load{background:var(--teal-light);border:2px solid rgba(14,124,106,0.3);}
+.fc-inv{background:#f8fafc;border:2px solid var(--border);width:54px;height:54px;}
+.flow-lbl{font-size:11.5px;font-weight:600;color:var(--coal-60);text-align:center;}
+.flow-kw{font-family:'Cormorant Garamond',serif;font-size:14px;font-weight:700;color:var(--coal);text-align:center;line-height:1;}
+.flow-kw span{font-size:10px;font-family:'DM Sans',sans-serif;font-weight:500;color:var(--coal-40);}
+.flow-conn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:50px;}
+.flow-line{height:3px;width:100%;border-radius:99px;position:relative;}
+.fl-gold{background:linear-gradient(90deg,rgba(184,134,26,0.2),rgba(184,134,26,0.7),rgba(184,134,26,0.2));animation:fpulse 1.8s linear infinite;}
+.fl-blue{background:linear-gradient(90deg,rgba(21,87,160,0.2),rgba(21,87,160,0.7),rgba(21,87,160,0.2));animation:fpulse 1.8s linear infinite;}
+.fl-teal{background:linear-gradient(90deg,rgba(14,124,106,0.2),rgba(14,124,106,0.7),rgba(14,124,106,0.2));animation:fpulse 1.8s linear infinite;}
+.fl-neutral{background:var(--border);}
+@keyframes fpulse{0%{background-position:-200% 0;}100%{background-position:200% 0;}}
+.flow-val{font-size:11.5px;font-weight:700;color:var(--coal-60);background:var(--white);border:1px solid var(--border);padding:2px 8px;border-radius:99px;white-space:nowrap;}
+
+/* CHART CARD */
+.chart-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow-sm);overflow:hidden;}
+.cc-head{padding:18px 22px 14px;border-bottom:1px solid var(--border-soft);display:flex;align-items:flex-start;justify-content:space-between;}
+.cc-title{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;color:var(--coal);}
+.cc-sub{font-size:12px;color:var(--coal-40);margin-top:2px;}
+.cc-body{padding:18px 22px 20px;}
+.chart-wrap{position:relative;height:220px;}
+.chart-wrap-t{position:relative;height:250px;}
+.chart-leg{display:flex;gap:16px;flex-wrap:wrap;margin-top:13px;}
+.leg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--coal-40);}
+.leg-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.fc-badge{display:inline-flex;align-items:center;gap:5px;background:var(--blue-light);color:var(--blue);font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;}
+
+/* LOAD SHARING */
+.load-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow-sm);overflow:hidden;}
+.lc-head{padding:16px 22px 13px;border-bottom:1px solid var(--border-soft);display:flex;align-items:center;justify-content:space-between;}
+.lc-title{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;color:var(--coal);}
+.lc-sub{font-size:11.5px;color:var(--coal-40);margin-top:2px;}
+.master-tog{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--coal-60);}
+.tog{position:relative;width:38px;height:21px;cursor:pointer;flex-shrink:0;}
+.tog-track{position:absolute;inset:0;background:var(--border);border-radius:99px;transition:background 0.2s;}
+.tog-thumb{position:absolute;top:3px;left:3px;width:15px;height:15px;background:var(--white);border-radius:50%;transition:transform 0.2s;box-shadow:var(--shadow-xs);}
+.tog.on .tog-track{background:var(--teal);}
+.tog.on .tog-thumb{transform:translateX(17px);}
+.load-item{display:grid;grid-template-columns:34px 1fr auto auto;align-items:center;gap:13px;padding:12px 22px;border-bottom:1px solid rgba(219,227,236,0.5);transition:background 0.14s;}
+.load-item:last-child{border-bottom:none;}
+.load-item:hover{background:var(--coal-05);}
+.li-icon{width:34px;height:34px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.li-name{font-size:13px;font-weight:600;color:var(--coal);}
+.li-meta{font-size:11px;color:var(--coal-40);margin-top:1px;}
+.li-kw{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:700;color:var(--coal);text-align:right;white-space:nowrap;}
+.li-kw span{font-size:10px;font-family:'DM Sans',sans-serif;font-weight:500;color:var(--coal-40);}
+.li-src{font-size:10px;font-weight:700;padding:2px 9px;border-radius:99px;text-align:center;white-space:nowrap;display:flex;align-items:center;gap:4px;}
+.src-solar{background:var(--gold-light);color:var(--gold);}
+.src-wind{background:var(--blue-light);color:var(--blue);}
+.src-grid{background:var(--coal-05);color:var(--coal-60);}
+.src-mixed{background:var(--teal-light);color:var(--teal);}
+
+/* METER CARD */
+.meter-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow-sm);padding:20px 22px;text-align:center;}
+.meter-title{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;color:var(--coal);margin-bottom:2px;}
+.meter-sub{font-size:12px;color:var(--coal-40);margin-bottom:16px;}
+.meter-val{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--coal);margin:8px 0 5px;}
+.meter-badge{font-size:12px;font-weight:600;padding:3px 12px;border-radius:99px;display:inline-block;}
+.export-b{background:var(--green-light);color:var(--green);}
+.import-b{background:var(--red-light);color:var(--red);}
+
+/* DEVICE GRID */
+.device-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;}
+.dev-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:18px;box-shadow:var(--shadow-sm);}
+.dev-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.dev-name{font-size:13px;font-weight:700;color:var(--coal);}
+.dev-id{font-size:11px;color:var(--coal-40);margin-top:1px;}
+.st-tag{font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;}
+.st-ok{background:var(--green-light);color:var(--green);}
+.st-warn{background:var(--amber-light);color:var(--amber);}
+.st-fault{background:var(--red-light);color:var(--red);}
+.dev-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:13px;}
+.ds-lbl{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--coal-20);}
+.ds-val{font-size:13.5px;font-weight:700;color:var(--coal);}
+.prog-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--coal-40);margin-bottom:4px;}
+.prog-bar{height:4px;background:var(--border);border-radius:99px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:99px;transition:width 0.8s cubic-bezier(0.16,1,0.3,1);}
+
+/* ALERT FEED */
+.alert-feed{background:var(--white);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow-sm);overflow:hidden;}
+.af-head{padding:15px 20px 13px;border-bottom:1px solid var(--border-soft);display:flex;align-items:center;justify-content:space-between;}
+.af-title{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;color:var(--coal);}
+.a-cnt{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;}
+.a-cnt.warn{background:var(--amber-light);color:var(--amber);}
+.a-cnt.ok{background:var(--green-light);color:var(--green);}
+.a-item{display:flex;align-items:flex-start;gap:11px;padding:12px 20px;border-bottom:1px solid rgba(219,227,236,0.4);}
+.a-item:last-child{border-bottom:none;}
+.a-dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0;}
+.dot-red{background:var(--red);}
+.dot-amber{background:var(--amber);}
+.dot-green{background:var(--green);}
+.dot-blue{background:var(--blue);}
+.a-msg{font-size:13px;color:var(--coal);line-height:1.5;}
+.a-time{font-size:11px;color:var(--coal-40);margin-top:2px;}
+
+/* PERIOD TABS */
+.period-tabs{display:flex;gap:3px;background:var(--coal-05);border-radius:var(--r-sm);padding:3px;}
+.p-btn{padding:6px 14px;border-radius:6px;font-size:12.5px;font-weight:500;color:var(--coal-40);border:none;cursor:pointer;background:none;transition:all 0.15s;}
+.p-btn.active{background:var(--white);color:var(--coal);font-weight:600;box-shadow:var(--shadow-xs);}
+
+/* LAYOUT */
+.two-col{display:grid;grid-template-columns:3fr 2fr;gap:16px;}
+.half-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.mb16{margin-bottom:16px;}
+.mb24{margin-bottom:24px;}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(13px);}to{opacity:1;transform:translateY(0);}}
+.fade-in{animation:fadeUp 0.45s ease both;}
+
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,1fr);}.device-grid{grid-template-columns:repeat(2,1fr);}.two-col,.half-col{grid-template-columns:1fr;}}
+@media(max-width:800px){:root{--sidebar-w:0;}.sidebar{display:none;}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22L22 2"/><path d="M22 2C22 2 14 2 8 8C2 14 2 22 2 22C2 22 10 20 16 14C22 8 22 2 22 2Z"/></svg>
+    </div>
+    <span class="sb-wordmark">Hybrid Renewable Energy Microgrid System</span>
+  </div>
+  <div class="sb-site">
+    <div class="sb-site-lbl">Active Site</div>
+    <div class="sb-site-name">Coimbatore Industrial Park</div>
+    <div class="sb-site-meta">60 kWp Solar &middot; 5 kW Wind</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-sec-lbl">Monitoring</div>
+    <button class="nav-item active" onclick="switchTab('overview',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Overview
+    </button>
+    <button class="nav-item" onclick="switchTab('analytics',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Analytics
+    </button>
+    <button class="nav-item" onclick="switchTab('forecast',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15Q6 10 9 14Q12 18 15 10Q18 2 21 8"/><path d="M3 19h18" stroke-dasharray="3 2" opacity="0.4"/></svg>
+      24h Forecast
+    </button>
+    <button class="nav-item" onclick="switchTab('loadsharing',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+      Load Sharing
+    </button>
+    <div class="nav-sec-lbl" style="margin-top:8px;">System</div>
+    <button class="nav-item" onclick="switchTab('health',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      Device Health
+    </button>
+    <button class="nav-item" onclick="switchTab('alerts',this)">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      Alerts
+      <span style="margin-left:auto;background:rgba(192,57,43,0.2);color:#e07070;font-size:10px;font-weight:700;padding:2px 6px;border-radius:99px;">2</span>
+    </button>
+  </nav>
+  <div class="sb-status">
+    <div class="status-pill"><div class="status-dot" id="sbDot"></div><span id="sbStatus">System Online</span></div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <div class="topbar">
+    <div class="topbar-l">
+      <div class="topbar-title" id="pageTitle">Overview</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:4px;">
+        <div class="topbar-time" id="liveTime"></div>
+        <div id="apiStatus" style="font-size:10px;font-weight:700;display:flex;align-items:center;gap:4px;color:var(--coal-20);">
+          <div style="width:6px;height:6px;border-radius:50%;background:#dbe3ec;"></div> API Offline
+        </div>
+      </div>
+    </div>
+    <div class="topbar-r">
+      <input type="date" id="dashDate" value="2026-04-06" min="2026-04-06" max="2026-04-08" 
+             style="font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid var(--border);color:var(--coal);outline:none;">
+      <div class="live-ticker"><div class="live-dot"></div>Live data</div>
+      <div class="top-badge badge-live" id="topBadge">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Generating
+      </div>
+      <div class="top-avatar">RC</div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tab-overview" onclick="switchTab('overview',null,this)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>Overview</button>
+    <button class="tab-btn" id="tab-analytics" onclick="switchTab('analytics',null,this)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Analytics</button>
+    <button class="tab-btn" id="tab-forecast" onclick="switchTab('forecast',null,this)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 15Q6 10 9 14Q12 18 15 10Q18 2 21 8"/></svg>24h Forecast</button>
+    <button class="tab-btn" id="tab-loadsharing" onclick="switchTab('loadsharing',null,this)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>Load Sharing</button>
+    <button class="tab-btn" id="tab-health" onclick="switchTab('health',null,this)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Device Health</button>
+    <button class="tab-btn" id="tab-alerts" onclick="switchTab('alerts',null,this)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Alerts</button>
+  </div>
+
+  <div class="page-body">
+
+    <!-- ===== OVERVIEW ===== -->
+    <div class="tab-panel active" id="panel-overview">
+      <div class="sec-lbl">Live Generation</div>
+      <div class="kpi-grid mb16">
+        <div class="kpi-card kpi-gold fade-in">
+          <div class="kpi-top"><div class="kpi-label">Solar Output</div><div class="kpi-icon" style="background:var(--gold-light);"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#b8861a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg></div></div>
+          <div><span class="kpi-val" id="kv-solar">42.6</span><span class="kpi-unit">kW</span></div>
+          <div class="kpi-delta d-up"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>+3.2 kW vs 1h ago</div>
+        </div>
+        <div class="kpi-card kpi-blue fade-in" style="animation-delay:0.06s">
+          <div class="kpi-top"><div class="kpi-label">Wind Output</div><div class="kpi-icon" style="background:var(--blue-light);"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1557a0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg></div></div>
+          <div><span class="kpi-val" id="kv-wind">3.8</span><span class="kpi-unit">kW</span></div>
+          <div class="kpi-delta d-neutral">&#8212; Stable</div>
+        </div>
+        <div class="kpi-card kpi-teal fade-in" style="animation-delay:0.12s">
+          <div class="kpi-top"><div class="kpi-label">Total Load</div><div class="kpi-icon" style="background:var(--teal-light);"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0e7c6a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div></div>
+          <div><span class="kpi-val" id="kv-load">38.2</span><span class="kpi-unit">kW</span></div>
+          <div class="kpi-delta d-neutral">Demand nominal</div>
+        </div>
+        <div class="kpi-card kpi-green fade-in" style="animation-delay:0.18s">
+          <div class="kpi-top"><div class="kpi-label">Grid Export</div><div class="kpi-icon" style="background:var(--green-light);"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div></div>
+          <div><span class="kpi-val" id="kv-export">8.2</span><span class="kpi-unit">kW</span></div>
+          <div class="kpi-delta d-up">Exporting to grid</div>
+        </div>
+      </div>
+
+      <div class="sec-lbl">Live Energy Flow</div>
+      <div class="flow-card mb24 fade-in" style="animation-delay:0.08s">
+        <div class="flow-title">Real-Time Power Flow</div>
+        <div class="flow-sub">Live routing of generated energy across sources and loads</div>
+        <div class="flow-diag">
+          <div class="flow-node">
+            <div class="flow-circle fc-solar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#b8861a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.78" y2="4.22"/></svg></div>
+            <div class="flow-lbl">Solar</div>
+            <div class="flow-kw" id="fv-solar">42.6 <span>kW</span></div>
+          </div>
+          <div class="flow-conn"><div class="flow-line fl-gold"></div><div class="flow-val" id="fc-solar">42.6 kW</div></div>
+          <div class="flow-node">
+            <div class="flow-circle fc-inv"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3a4f64" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+            <div class="flow-lbl">Inverter</div>
+            <div class="flow-kw">46.4 <span>kW</span></div>
+            <div style="margin-top:6px;"><div class="flow-circle fc-wind" style="width:50px;height:50px;margin:0 auto;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1557a0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg></div>
+            <div class="flow-lbl" style="margin-top:5px;">Wind</div>
+            <div class="flow-kw" id="fv-wind">3.8 <span>kW</span></div></div>
+          </div>
+          <div class="flow-conn"><div class="flow-line fl-teal"></div><div class="flow-val" id="fc-load">38.2 kW</div></div>
+          <div class="flow-node">
+            <div class="flow-circle fc-load"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0e7c6a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+            <div class="flow-lbl">Site Load</div>
+            <div class="flow-kw" id="fv-load">38.2 <span>kW</span></div>
+          </div>
+          <div class="flow-conn"><div class="flow-line fl-gold"></div><div class="flow-val" id="fc-grid">8.2 kW</div></div>
+          <div class="flow-node">
+            <div class="flow-circle fc-grid"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3a4f64" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></div>
+            <div class="flow-lbl">Grid</div>
+            <div class="flow-kw" id="fv-grid" style="color:var(--green);">+8.2 <span>kW</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-lbl">Today's Generation</div>
+      <div class="chart-card fade-in" style="animation-delay:0.14s">
+        <div class="cc-head"><div><div class="cc-title">Generation vs Load &mdash; Today</div><div class="cc-sub">Hourly output across all sources vs site demand</div></div><div class="live-ticker"><div class="live-dot"></div>Updating live</div></div>
+        <div class="cc-body">
+          <div class="chart-wrap-t"><canvas id="todayChart"></canvas></div>
+          <div class="chart-leg">
+            <div class="leg"><div class="leg-dot" style="background:#b8861a;"></div>Solar</div>
+            <div class="leg"><div class="leg-dot" style="background:#1557a0;"></div>Wind</div>
+            <div class="leg"><div class="leg-dot" style="background:#b83232;"></div>Load</div>
+            <div class="leg"><div class="leg-dot" style="background:#16a34a;"></div>Grid Export</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ANALYTICS ===== -->
+    <div class="tab-panel" id="panel-analytics">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div class="sec-lbl" style="margin:0;">Generation History</div>
+        <div class="period-tabs">
+          <button class="p-btn active" onclick="switchPeriod(this,'day')">Day</button>
+          <button class="p-btn" onclick="switchPeriod(this,'week')">Week</button>
+          <button class="p-btn" onclick="switchPeriod(this,'month')">Month</button>
+          <button class="p-btn" onclick="switchPeriod(this,'year')">Year</button>
+        </div>
+      </div>
+      <div class="chart-card mb16">
+        <div class="cc-head"><div><div class="cc-title" id="ana-title">Daily Generation Breakdown</div><div class="cc-sub" id="ana-sub">kWh per hour &mdash; today</div></div></div>
+        <div class="cc-body"><div class="chart-wrap-t"><canvas id="anaChart"></canvas></div>
+          <div class="chart-leg"><div class="leg"><div class="leg-dot" style="background:#b8861a;"></div>Solar</div><div class="leg"><div class="leg-dot" style="background:#1557a0;"></div>Wind</div><div class="leg"><div class="leg-dot" style="background:#b83232;border-radius:0;height:2px;"></div>Load</div></div>
+        </div>
+      </div>
+      <div class="half-col mb16">
+        <div class="chart-card"><div class="cc-head"><div><div class="cc-title">Monthly Totals</div><div class="cc-sub">kWh generated per month</div></div></div><div class="cc-body"><div class="chart-wrap"><canvas id="monthChart"></canvas></div></div></div>
+        <div class="chart-card"><div class="cc-head"><div><div class="cc-title">Source Contribution</div><div class="cc-sub">Solar vs Wind &mdash; last 30 days</div></div></div>
+          <div class="cc-body">
+            <div class="chart-wrap" style="position:relative;"><canvas id="contribChart"></canvas>
+              <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;">
+                <div style="font-family:'Cormorant Garamond',serif;font-size:21px;font-weight:700;color:var(--coal);">91%</div>
+                <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--coal-20);">Renewable</div>
+              </div>
+            </div>
+            <div class="chart-leg" style="justify-content:center;"><div class="leg"><div class="leg-dot" style="background:#b8861a;"></div>Solar 78%</div><div class="leg"><div class="leg-dot" style="background:#1557a0;"></div>Wind 13%</div><div class="leg"><div class="leg-dot" style="background:#dbe3ec;"></div>Grid 9%</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="sec-lbl">Period Summary</div>
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-gold"><div class="kpi-top"><div class="kpi-label">Total Generated</div></div><div><span class="kpi-val">18,420</span><span class="kpi-unit">kWh</span></div><div class="kpi-delta d-up">+6.4% vs last month</div></div>
+        <div class="kpi-card kpi-green"><div class="kpi-top"><div class="kpi-label">Grid Export</div></div><div><span class="kpi-val">3,840</span><span class="kpi-unit">kWh</span></div><div class="kpi-delta d-up">+12% vs last month</div></div>
+        <div class="kpi-card kpi-teal"><div class="kpi-top"><div class="kpi-label">Self-Consumption</div></div><div><span class="kpi-val">14,580</span><span class="kpi-unit">kWh</span></div><div class="kpi-delta d-neutral">79.2% of generation</div></div>
+        <div class="kpi-card kpi-blue"><div class="kpi-top"><div class="kpi-label">Grid Import</div></div><div><span class="kpi-val">1,620</span><span class="kpi-unit">kWh</span></div><div class="kpi-delta d-dn">8.8% of demand</div></div>
+      </div>
+    </div>
+
+    <!-- ===== 24H FORECAST ===== -->
+    <div class="tab-panel" id="panel-forecast">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div class="sec-lbl" style="margin:0;">24-Hour Generation Forecast</div>
+        <div class="fc-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Updated 15 min ago</div>
+      </div>
+      <div class="chart-card mb16">
+        <div class="cc-head"><div><div class="cc-title">Predicted Generation &amp; Demand &mdash; Next 24 Hours</div><div class="cc-sub">Based on historical patterns, weather data, and irradiance model. Shaded region = confidence interval.</div></div></div>
+        <div class="cc-body"><div class="chart-wrap-t"><canvas id="fcChart"></canvas></div>
+          <div class="chart-leg"><div class="leg"><div class="leg-dot" style="background:#b8861a;"></div>Solar Forecast</div><div class="leg"><div class="leg-dot" style="background:#1557a0;"></div>Wind Forecast</div><div class="leg"><div class="leg-dot" style="background:#b83232;border-radius:0;height:2px;"></div>Predicted Load</div><div class="leg"><div class="leg-dot" style="background:rgba(184,134,26,0.2);border:1px dashed #b8861a;border-radius:3px;"></div>Confidence Band</div></div>
+        </div>
+      </div>
+      <div class="sec-lbl">Forecast Highlights</div>
+      <div class="kpi-grid mb16">
+        <div class="kpi-card kpi-gold"><div class="kpi-top"><div class="kpi-label">Peak Solar</div></div><div><span class="kpi-val">54.2</span><span class="kpi-unit">kW</span></div><div class="kpi-delta d-neutral">Expected at 12:30</div></div>
+        <div class="kpi-card kpi-blue"><div class="kpi-top"><div class="kpi-label">Forecast Generation</div></div><div><span class="kpi-val">312</span><span class="kpi-unit">kWh</span></div><div class="kpi-delta d-up">+8% vs yesterday</div></div>
+        <div class="kpi-card kpi-teal"><div class="kpi-top"><div class="kpi-label">Forecast Export</div></div><div><span class="kpi-val">68</span><span class="kpi-unit">kWh</span></div><div class="kpi-delta d-neutral">to grid</div></div>
+        <div class="kpi-card kpi-green"><div class="kpi-top"><div class="kpi-label">Confidence</div></div><div><span class="kpi-val">87</span><span class="kpi-unit">%</span></div><div class="kpi-delta d-up">High confidence</div></div>
+      </div>
+      <div class="chart-card">
+        <div class="cc-head"><div class="cc-title">Hourly Forecast Breakdown</div></div>
+        <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;" id="fcTable"></table></div>
+      </div>
+    </div>
+
+    <!-- ===== LOAD SHARING ===== -->
+    <div class="tab-panel" id="panel-loadsharing">
+      <div class="sec-lbl">Live Load Distribution</div>
+      <div class="two-col mb16">
+        <div class="load-card">
+          <div class="lc-head">
+            <div><div class="lc-title">Active Loads</div><div class="lc-sub">Current supply source per load. Toggle auto-routing to manage manually.</div></div>
+            <div class="master-tog">Auto-Routing <div class="tog on" id="autoTog" onclick="toggleAuto(this)"><div class="tog-track"></div><div class="tog-thumb"></div></div></div>
+          </div>
+          <div id="loadList"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="meter-card">
+            <div class="meter-title">Net Meter</div>
+            <div class="meter-sub">Current grid interaction</div>
+            <canvas id="meterCanvas" width="160" height="90" style="display:block;margin:0 auto;"></canvas>
+            <div class="meter-val" id="meterVal">+8.2 kW</div>
+            <div class="meter-badge export-b" id="meterBadge">Exporting</div>
+          </div>
+          <div class="chart-card">
+            <div class="cc-head"><div class="cc-title">Source Split</div><div class="cc-sub">Current load supply by source</div></div>
+            <div class="cc-body"><div class="chart-wrap" style="height:150px;"><canvas id="splitChart"></canvas></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DEVICE HEALTH ===== -->
+    <div class="tab-panel" id="panel-health">
+      <div class="sec-lbl">Device Status</div>
+      <div class="device-grid" id="devGrid"></div>
+    </div>
+
+    <!-- ===== ALERTS ===== -->
+    <div class="tab-panel" id="panel-alerts">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <div class="sec-lbl" style="margin:0;">System Alerts &amp; Events</div>
+        <span class="a-cnt warn">2 Active</span>
+      </div>
+      <div class="alert-feed"><div class="af-head"><div class="af-title">Alert Feed</div><span class="a-cnt warn">2 warnings</span></div><div id="alertFeed"></div></div>
+    </div>
+
+  </div><!-- /page-body -->
+</div><!-- /main -->
+
+<script>
+'use strict';
+
+/* CLOCK */
+function tick(){
+  const n=new Date();
+  document.getElementById('liveTime').textContent=
+    n.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+
+    '\u00B7  '+n.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+setInterval(tick,1000); tick();
+
+/* TAB SWITCH */
+const TITLES={overview:'Overview',analytics:'Analytics & History',forecast:'24-Hour Forecast',loadsharing:'Load Sharing',health:'Device Health',alerts:'Alerts'};
+function switchTab(id,sideEl,tabEl){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+  if(sideEl)sideEl.classList.add('active');
+  document.getElementById('pageTitle').textContent=TITLES[id]||id;
+}
+
+/* CHART DEFAULTS */
+const CD={
+  responsive:true,maintainAspectRatio:false,
+  interaction:{mode:'index',intersect:false},
+  plugins:{legend:{display:false},tooltip:{backgroundColor:'#0c1520',titleFont:{family:'DM Sans',size:12,weight:'600'},bodyFont:{family:'DM Sans',size:12},padding:11,cornerRadius:8}},
+  scales:{
+    x:{ticks:{font:{family:'DM Sans',size:10},color:'#a8bccc',maxTicksLimit:12},grid:{color:'rgba(12,21,32,0.04)'},border:{display:false}},
+    y:{ticks:{font:{family:'DM Sans',size:10},color:'#a8bccc'},grid:{color:'rgba(12,21,32,0.04)'},border:{display:false}}
+  }
+};
+
+/* DATA LOADING */
+const API_BASE = 'http://localhost:5000';
+let todayChart = null;
+let anaChart   = null;
+
+async function refreshCharts() {
+  const city = "Trichy";
+  const date = document.getElementById('dashDate').value;
+  const statusEl = document.getElementById('apiStatus');
+  
+  try {
+    const resp = await fetch(`${API_BASE}/forecast?city=${city}&date=${date}&solar_kw=60&wind_kw=5&floors=6`);
+    if (!resp.ok) throw new Error("API Error");
+    
+    const d = await resp.json();
+    
+    // Update API status indicator
+    statusEl.innerHTML = `<div style="width:6px;height:6px;border-radius:50%;background:#22c55e;"></div> API Connected \u00B7 ${d.weather_state}`;
+    statusEl.style.color = "var(--green)";
+    
+    renderTodayChart(d.solar_hourly, d.wind_hourly);
+    updateKPIs(d);
+    
+  } catch (err) {
+    statusEl.innerHTML = `<div style="width:6px;height:6px;border-radius:50%;background:#c0392b;"></div> API Offline (Using Simulation)`;
+    statusEl.style.color = "var(--red)";
+    
+    // Fallback to simulation
+    const sol = gSolar(60, H24);
+    const wnd = gWind(H24);
+    renderTodayChart(sol, wnd);
+  }
+}
+
+function updateKPIs(d) {
+  const hour = new Date().getHours();
+  document.getElementById('kv-solar').textContent = d.solar_hourly[hour];
+  document.getElementById('kv-wind').textContent  = d.wind_hourly[hour];
+  document.getElementById('fv-solar').innerHTML   = d.solar_hourly[hour] + ' <span>kW</span>';
+  document.getElementById('fv-wind').innerHTML    = d.wind_hourly[hour]  + ' <span>kW</span>';
+}
+
+function renderTodayChart(solar, wind) {
+  const load = gLoad(H24);
+  const exp = H24.map((_,i) => Math.max(0, +(solar[i] + wind[i] - load[i]).toFixed(1)));
+  
+  if (todayChart) todayChart.destroy();
+  
+  todayChart = new Chart(document.getElementById('todayChart'), {
+    type:'line',
+    data:{labels:H24,datasets:[
+      {label:'Solar',data:solar,borderColor:'#b8861a',backgroundColor:'rgba(184,134,26,0.07)',borderWidth:2,tension:0.42,pointRadius:0,fill:true},
+      {label:'Wind', data:wind, borderColor:'#1557a0',backgroundColor:'rgba(21,87,160,0.05)',borderWidth:2,tension:0.42,pointRadius:0,fill:true},
+      {label:'Load', data:load, borderColor:'#b83232',borderDash:[5,4],borderWidth:2,tension:0.42,pointRadius:0,fill:false},
+      {label:'Export',data:exp, borderColor:'#16a34a',backgroundColor:'rgba(22,163,74,0.04)',borderWidth:1.5,tension:0.42,pointRadius:0,fill:true},
+    ]},
+    options:{...CD}
+  });
+
+  // Also update Analytics chart with same data for "Day" view
+  if (document.getElementById('anaChart')) {
+    if (anaChart) anaChart.destroy();
+    anaChart = new Chart(document.getElementById('anaChart'), {
+      type:'bar',
+      data:{labels:H24,datasets:[
+        {label:'Solar',data:solar,backgroundColor:'rgba(184,134,26,0.75)',borderRadius:4,borderSkipped:false},
+        {label:'Wind', data:wind, backgroundColor:'rgba(21,87,160,0.65)',borderRadius:4,borderSkipped:false},
+        {type:'line',label:'Load',data:load,borderColor:'#b83232',borderDash:[5,4],borderWidth:2,tension:0.42,pointRadius:0,fill:false},
+      ]},
+      options:{...CD}
+    });
+  }
+}
+
+document.getElementById('dashDate').addEventListener('change', refreshCharts);
+refreshCharts();
+
+function switchPeriod(btn,period){
+  document.querySelectorAll('.p-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const titles={day:'Daily Generation Breakdown',week:'Weekly Generation',month:'Monthly Generation',year:'Annual Generation'};
+  const subs={day:'kWh per hour \u2014 today',week:'kWh per day \u2014 last 7 days',month:'kWh per day \u2014 last 30 days',year:'kWh per month \u2014 last 12 months'};
+  document.getElementById('ana-title').textContent=titles[period];
+  document.getElementById('ana-sub').textContent=subs[period];
+  let lbl,sol,wnd,lod;
+  if(period==='week'){lbl=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];sol=[280,310,295,320,305,265,340];wnd=[28,32,25,30,34,28,36];lod=[240,260,255,270,250,220,290];}
+  else if(period==='month'){lbl=Array.from({length:30},(_,i)=>String(i+1));sol=Array.from({length:30},()=>Math.round(260+Math.random()*80));wnd=Array.from({length:30},()=>Math.round(24+Math.random()*14));lod=Array.from({length:30},()=>Math.round(230+Math.random()*60));}
+  else if(period==='year'){lbl=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];sol=[5200,5800,7400,8200,9100,8800,8600,9200,8400,7600,6000,5400];wnd=[520,580,640,680,720,700,720,740,720,680,620,560];lod=[4800,5200,6800,7200,8000,7800,8200,8600,7800,7000,5600,5000];}
+  else{lbl=H24;sol=sol24;wnd=wnd24;lod=lod24;}
+  anaChart.data.labels=lbl;
+  anaChart.data.datasets[0].data=sol;
+  anaChart.data.datasets[1].data=wnd;
+  anaChart.data.datasets[2].data=lod;
+  anaChart.update();
+}
+
+new Chart(document.getElementById('monthChart'),{type:'bar',data:{labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],datasets:[{label:'Solar',data:[5200,5800,7400,8200,9100,8800,8600,9200,8400,7600,6000,5400],backgroundColor:'rgba(184,134,26,0.75)',borderRadius:4},{label:'Wind',data:[520,580,640,680,720,700,720,740,720,680,620,560],backgroundColor:'rgba(21,87,160,0.65)',borderRadius:4}]},options:{...CD}});
+
+new Chart(document.getElementById('contribChart'),{type:'doughnut',data:{labels:['Solar','Wind','Grid'],datasets:[{data:[78,13,9],backgroundColor:['#b8861a','#1557a0','#dbe3ec'],borderColor:['#fff','#fff','#fff'],borderWidth:3,hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{backgroundColor:'#0c1520',bodyFont:{family:'DM Sans',size:12},padding:8,cornerRadius:8,callbacks:{label:ctx=>` ${ctx.label}: ${ctx.parsed}%`}}}}});
+
+/* 24H FORECAST */
+const now=new Date().getHours();
+const fcHrs=Array.from({length:24},(_,i)=>String((now+i)%24).padStart(2,'0')+':00');
+const fcSol=gSolar(60,fcHrs), fcWnd=fcHrs.map((_,i)=>+(4*(0.65+0.35*Math.sin(i*0.55+0.8))).toFixed(1)), fcLod=gLoad(fcHrs);
+const fcUp=fcSol.map((v,i)=>+(v+fcWnd[i]+4+Math.random()*2).toFixed(1));
+const fcDn=fcSol.map((v,i)=>+(Math.max(0,v+fcWnd[i]-4-Math.random()*2)).toFixed(1));
+
+new Chart(document.getElementById('fcChart'),{type:'line',data:{labels:fcHrs,datasets:[
+  {label:'Band upper',data:fcUp,borderColor:'transparent',backgroundColor:'rgba(184,134,26,0.1)',fill:'+1',tension:0.42,pointRadius:0,borderWidth:0},
+  {label:'Band lower',data:fcDn,borderColor:'transparent',backgroundColor:'rgba(184,134,26,0.1)',fill:false,tension:0.42,pointRadius:0,borderWidth:0},
+  {label:'Solar',data:fcSol,borderColor:'#b8861a',borderWidth:2.5,tension:0.42,pointRadius:0,fill:false},
+  {label:'Wind', data:fcWnd,borderColor:'#1557a0',borderWidth:2,tension:0.42,pointRadius:0,fill:false},
+  {label:'Load', data:fcLod,borderColor:'#b83232',borderDash:[5,4],borderWidth:2,tension:0.42,pointRadius:0,fill:false},
+]},options:{...CD}});
+
+/* Forecast table */
+(()=>{
+  const tb=document.getElementById('fcTable');
+  const th=(t,r)=>`<th style="padding:9px 16px;text-align:${r?'right':'left'};font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--coal-40);border-bottom:1px solid var(--border);background:var(--coal-05);">${t}</th>`;
+  const td=(t,r,c)=>`<td style="padding:9px 16px;text-align:${r?'right':'left'};font-size:13px;${c||''}font-variant-numeric:tabular-nums;">${t}</td>`;
+  let html=`<thead><tr>${th('Hour')}${th('Solar kW',true)}${th('Wind kW',true)}${th('Total kW',true)}${th('Load kW',true)}${th('Net kW',true)}</tr></thead><tbody>`;
+  fcHrs.forEach((h,i)=>{
+    const s=fcSol[i],w=fcWnd[i],l=fcLod[i],tot=+(s+w).toFixed(1),net=+(tot-l).toFixed(1);
+    const nc=net>=0?'color:var(--green);font-weight:700;':'color:var(--red);font-weight:700;';
+    html+=`<tr style="border-bottom:1px solid rgba(219,227,236,0.4);">${td(h)}${td(s,true)}${td(w,true)}${td('<strong>'+tot+'</strong>',true)}${td(l,true)}${td((net>=0?'+':'')+net,true,nc)}</tr>`;
+  });
+  tb.innerHTML=html+'</tbody>';
+})();
+
+/* LOAD SHARING */
+const LOADS=[
+  {name:'HVAC &mdash; Floor 1',sub:'Zone A+B · Variable speed',kw:12.4,src:'solar',ibg:'var(--teal-light)',ic:'#0e7c6a'},
+  {name:'Production Line 1',sub:'Conveyor + motors · 3-phase',kw:9.8,src:'solar',ibg:'var(--gold-light)',ic:'#b8861a'},
+  {name:'LED Lighting',sub:'All floors · Smart dimming',kw:3.2,src:'solar',ibg:'var(--gold-light)',ic:'#b8861a'},
+  {name:'Server Room',sub:'UPS backed · Critical load',kw:6.0,src:'mixed',ibg:'var(--blue-light)',ic:'#1557a0'},
+  {name:'EV Chargers',sub:'Level 2 · 4 bays active',kw:4.4,src:'wind',ibg:'var(--blue-light)',ic:'#1557a0'},
+  {name:'Auxiliary Pumps',sub:'Water + HVAC coolant',kw:2.4,src:'mixed',ibg:'var(--teal-light)',ic:'#0e7c6a'},
+];
+const SL={solar:'Solar',wind:'Wind',mixed:'Mixed',grid:'Grid'};
+const SC={solar:'src-solar',wind:'src-wind',mixed:'src-mixed',grid:'src-grid'};
+const SI={
+  solar:`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>`,
+  wind:`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/></svg>`,
+  mixed:`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  grid:`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/></svg>`,
+};
+document.getElementById('loadList').innerHTML=LOADS.map(l=>`
+  <div class="load-item">
+    <div class="li-icon" style="background:${l.ibg};color:${l.ic};"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+    <div><div class="li-name">${l.name}</div><div class="li-meta">${l.sub}</div></div>
+    <div class="li-kw">${l.kw.toFixed(1)}<span> kW</span></div>
+    <div class="li-src ${SC[l.src]}">${SI[l.src]}${SL[l.src]}</div>
+  </div>`).join('');
+
+let autoOn=true;
+function toggleAuto(el){autoOn=!autoOn;el.classList.toggle('on',autoOn);}
+
+new Chart(document.getElementById('splitChart'),{type:'doughnut',data:{labels:['Solar','Wind','Grid'],datasets:[{data:[78,13,9],backgroundColor:['#b8861a','#1557a0','#dbe3ec'],borderColor:['#fff','#fff','#fff'],borderWidth:3,hoverOffset:5}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false},tooltip:{backgroundColor:'#0c1520',bodyFont:{family:'DM Sans',size:12},padding:8,cornerRadius:8,callbacks:{label:ctx=>` ${ctx.label}: ${ctx.parsed}%`}}}}});
+
+function drawMeter(val){
+  const c=document.getElementById('meterCanvas');if(!c)return;
+  const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
+  const cx=c.width/2,cy=c.height-8,r=c.height-20;
+  ctx.beginPath();ctx.arc(cx,cy,r,Math.PI,0);ctx.strokeStyle='#e8eef4';ctx.lineWidth=9;ctx.lineCap='round';ctx.stroke();
+  const cap=65,norm=Math.max(-1,Math.min(1,val/cap));
+  const endAng=Math.PI-norm*(Math.PI/2);
+  ctx.beginPath();ctx.arc(cx,cy,r,Math.PI,endAng,norm<0);ctx.strokeStyle=val>=0?'#16a34a':'#c0392b';ctx.lineWidth=9;ctx.lineCap='round';ctx.stroke();
+  const na=Math.PI+norm*(Math.PI/2)*-1;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+(r-5)*Math.cos(na),cy+(r-5)*Math.sin(na));ctx.strokeStyle='#0c1520';ctx.lineWidth=2.5;ctx.lineCap='round';ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,5,0,Math.PI*2);ctx.fillStyle='#0c1520';ctx.fill();
+}
+drawMeter(8.2);
+
+/* DEVICE HEALTH */
+const DEVS=[
+  {name:'Rooftop Solar Array',id:'INV-001 · 45 kWp',st:'ok',stl:'Online',stats:[{l:'Output',v:'42.6 kW'},{l:'Efficiency',v:'94.7%'},{l:'Temperature',v:'42\u00B0C'},{l:'Uptime',v:'99.8%'}],prog:{lbl:"Today's yield vs target",pct:87,col:'#b8861a'}},
+  {name:'Ground Solar Array',id:'INV-002 · 15 kWp',st:'ok',stl:'Online',stats:[{l:'Output',v:'14.2 kW'},{l:'Efficiency',v:'93.1%'},{l:'Temperature',v:'44\u00B0C'},{l:'Uptime',v:'99.6%'}],prog:{lbl:"Today's yield vs target",pct:82,col:'#b8861a'}},
+  {name:'HAWT Wind Turbine',id:'WTG-001 · 5 kW',st:'ok',stl:'Online',stats:[{l:'Output',v:'3.8 kW'},{l:'Wind Speed',v:'6.2 m/s'},{l:'RPM',v:'280'},{l:'Uptime',v:'98.4%'}],prog:{lbl:'Capacity factor',pct:76,col:'#1557a0'}},
+  {name:'String Inverter A',id:'SMA-7600H · 3-ph',st:'warn',stl:'Warning',stats:[{l:'DC Input',v:'52.4 V'},{l:'AC Output',v:'228 V'},{l:'Temperature',v:'68\u00B0C'},{l:'Faults',v:'1 minor'}],prog:{lbl:'Thermal load',pct:68,col:'#d97706'}},
+  {name:'Grid Interconnect',id:'NET-001 · 3-phase',st:'ok',stl:'Online',stats:[{l:'Export',v:'+8.2 kW'},{l:'Frequency',v:'50.02 Hz'},{l:'Voltage',v:'230.4 V'},{l:'PF',v:'0.98'}],prog:{lbl:'Export capacity used',pct:18,col:'#16a34a'}},
+  {name:'Monitoring Gateway',id:'GW-002 · LTE+WiFi',st:'ok',stl:'Online',stats:[{l:'Signal',v:'-62 dBm'},{l:'Latency',v:'14 ms'},{l:'Data',v:'2.1 GB/mo'},{l:'Uptime',v:'100%'}],prog:{lbl:'Signal strength',pct:92,col:'#1557a0'}},
+];
+const STCLS={ok:'st-ok',warn:'st-warn',fault:'st-fault'};
+document.getElementById('devGrid').innerHTML=DEVS.map(d=>`
+  <div class="dev-card">
+    <div class="dev-hd"><div><div class="dev-name">${d.name}</div><div class="dev-id">${d.id}</div></div><span class="st-tag ${STCLS[d.st]}">${d.stl}</span></div>
+    <div class="device-stats">${d.stats.map(s=>`<div><div class="ds-lbl">${s.l}</div><div class="ds-val">${s.v}</div></div>`).join('')}</div>
+    <div><div class="prog-lbl"><span>${d.prog.lbl}</span><span>${d.prog.pct}%</span></div><div class="prog-bar"><div class="prog-fill" style="width:${d.prog.pct}%;background:${d.prog.col};"></div></div></div>
+  </div>`).join('');
+
+/* ALERTS */
+const ALRT=[
+  {dot:'dot-amber',msg:'String Inverter A &mdash; High operating temperature (68\u00B0C). Verify ventilation clearance.',time:'Today, 14:22'},
+  {dot:'dot-amber',msg:'Rooftop Array &mdash; String 3 output 8% below expected. Possible soiling or partial shading.',time:'Today, 11:05'},
+  {dot:'dot-green',msg:'System export record: 8.4 kW peak export achieved at 12:38.',time:'Today, 12:38'},
+  {dot:'dot-blue', msg:'Scheduled maintenance reminder: inverter filter inspection due in 14 days.',time:'Yesterday, 09:00'},
+  {dot:'dot-green',msg:'Wind turbine HAWT-001 resumed generation after brief overspeed protection trip.',time:'Yesterday, 07:42'},
+  {dot:'dot-blue', msg:'Monitoring gateway firmware updated successfully to v4.2.1.',time:'2 days ago'},
+];
+document.getElementById('alertFeed').innerHTML=ALRT.map(a=>`
+  <div class="a-item"><div class="a-dot ${a.dot}"></div><div><div class="a-msg">${a.msg}</div><div class="a-time">${a.time}</div></div></div>`).join('');
+
+/* LIVE UPDATES */
+function liveUpdate(){
+  const hh=new Date().getHours();
+  const sf=hh<6||hh>19?0:1;
+  const s=sf>0?+(42+Math.random()*4).toFixed(1):0;
+  const w=+(3.5+Math.random()*1.2).toFixed(1);
+  const l=+(37+Math.random()*3).toFixed(1);
+  const net=+(s+w-l).toFixed(1);
+  document.getElementById('kv-solar').textContent=s.toFixed(1);
+  document.getElementById('kv-wind').textContent=w.toFixed(1);
+  document.getElementById('kv-load').textContent=l.toFixed(1);
+  document.getElementById('kv-export').textContent=Math.abs(net).toFixed(1);
+  document.getElementById('fv-solar').innerHTML=s.toFixed(1)+' <span>kW</span>';
+  document.getElementById('fv-wind').innerHTML=w.toFixed(1)+' <span>kW</span>';
+  document.getElementById('fv-load').innerHTML=l.toFixed(1)+' <span>kW</span>';
+  document.getElementById('fc-solar').textContent=s.toFixed(1)+' kW';
+  document.getElementById('fc-load').textContent=l.toFixed(1)+' kW';
+  document.getElementById('fc-grid').textContent=Math.abs(net).toFixed(1)+' kW';
+  const fvg=document.getElementById('fv-grid');
+  if(net>=0){fvg.innerHTML='+'+net.toFixed(1)+' <span>kW</span>';fvg.style.color='var(--green)';}
+  else{fvg.innerHTML=net.toFixed(1)+' <span>kW</span>';fvg.style.color='var(--red)';}
+  document.getElementById('meterVal').textContent=(net>=0?'+':'')+net.toFixed(1)+' kW';
+  document.getElementById('meterBadge').textContent=net>=0?'Exporting':'Importing';
+  document.getElementById('meterBadge').className='meter-badge '+(net>=0?'export-b':'import-b');
+  drawMeter(net);
+}
+setInterval(liveUpdate,3500);
+</script>
+</body>
+</html>

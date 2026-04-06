@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Renewable Planner — Energy Intelligence Platform</title>
+  <meta name="description" content="AI-powered renewable energy planning platform. Generate detailed solar system recommendations, cost breakdowns, and ROI analysis for any site in seconds.">
+  <style>
+/* ─────────────────────────────────────────────
+   SMART RENEWABLE PLANNER  —  style.css
+   Theme: Refined corporate / clean energy
+   Fonts: Cormorant Garamond (display) + DM Sans (body)
+───────────────────────────────────────────── */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap');
+
+/* ── TOKENS ── */
+:root {
+  /* Palette */
+  --coal:       #0c1520;
+  --coal-80:    #1c2a3a;
+  --coal-60:    #3a4f64;
+  --coal-40:    #6b8099;
+  --coal-20:    #a8bccc;
+  --coal-10:    #d6e1ea;
+  --coal-05:    #eef3f7;
+  --page-bg:    #f2f5f9;
+  --white:      #ffffff;
+
+  /* Accent — deep amber / brass */
+  --gold:       #b8861a;
+  --gold-mid:   #d4a030;
+  --gold-light: #f5e8c8;
+  --gold-pale:  #faf4e8;
+
+  /* Supporting */
+  --blue:       #1557a0;
+  --blue-light: #deeaf8;
+  --teal:       #0e7c6a;
+  --teal-light: #d6f0eb;
+  --red:        #b83232;
+  --red-light:  #f5dada;
+
+  /* Borders & shadows */
+  --border:     #dbe3ec;
+  --border-soft:#e8eef4;
+  --shadow-xs:  0 1px 3px rgba(12,21,32,0.05);
+  --shadow-sm:  0 2px 10px rgba(12,21,32,0.07), 0 1px 3px rgba(12,21,32,0.04);
+  --shadow-md:  0 6px 28px rgba(12,21,32,0.09), 0 2px 8px rgba(12,21,32,0.05);
+  --shadow-lg:  0 16px 56px rgba(12,21,32,0.12), 0 4px 16px rgba(12,21,32,0.06);
+
+  /* Radii */
+  --r-xs: 5px;
+  --r-sm: 8px;
+  --r:    13px;
+  --r-lg: 20px;
+}
+
+/* ── RESET ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--page-bg);
+  color: var(--coal);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+/* ── TYPOGRAPHY HELPERS ── */
+.display {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--page-bg); }
+::-webkit-scrollbar-thumb { background: var(--coal-20); border-radius: 99px; }
+
+
+/* ═══════════════════════════════════════
+   NAV
+═══════════════════════════════════════ */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 300;
+  height: 64px;
+  background: rgba(255,255,255,0.94);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border-bottom: 1px solid rgba(219,227,236,0.8);
+  display: flex; align-items: center;
+  padding: 0 52px;
+  justify-content: space-between;
+}
+
+.nav__brand {
+  display: flex; align-items: center; gap: 14px;
+  text-decoration: none; color: inherit;
+}
+
+.nav__logo {
+  width: 34px; height: 34px;
+  border-radius: var(--r-sm);
+  background: var(--coal);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.nav__logo svg { display: block; }
+
+.nav__wordmark {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px; font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--coal);
+  line-height: 1;
+}
+
+.nav__wordmark span {
+  color: var(--gold);
+}
+
+.nav__links {
+  display: flex; align-items: center; gap: 2px;
+}
+
+.nav__link {
+  font-size: 13.5px; font-weight: 500;
+  color: var(--coal-40);
+  padding: 7px 14px; border-radius: var(--r-sm);
+  text-decoration: none;
+  transition: color 0.18s, background 0.18s;
+}
+.nav__link:hover { color: var(--coal); background: var(--coal-05); }
+
+.nav__cta {
+  font-size: 13px; font-weight: 600;
+  background: var(--coal);
+  color: var(--white);
+  padding: 9px 22px; border-radius: var(--r-sm);
+  text-decoration: none; margin-left: 10px;
+  transition: background 0.18s, transform 0.18s, box-shadow 0.18s;
+  letter-spacing: 0.1px;
+}
+.nav__cta:hover {
+  background: var(--coal-80);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+
+/* ═══════════════════════════════════════
+   HERO
+═══════════════════════════════════════ */
+.hero {
+  padding: 152px 52px 88px;
+  position: relative; overflow: hidden;
+  text-align: center;
+}
+
+/* Layered gradient mesh */
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 800px 520px at 50% -60px, rgba(184,134,26,0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 600px 440px at 8%  65%,  rgba(21,87,160,0.05) 0%, transparent 65%),
+    radial-gradient(ellipse 500px 400px at 92% 72%,  rgba(14,124,106,0.05) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+/* Subtle geometric grid overlay */
+.hero::after {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(12,21,32,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(12,21,32,0.025) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse 900px 600px at center, black, transparent);
+}
+
+.hero__inner { position: relative; z-index: 1; }
+
+.hero__badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 7px 18px 7px 14px;
+  font-size: 12.5px; font-weight: 600;
+  color: var(--coal-60);
+  margin-bottom: 30px;
+  box-shadow: var(--shadow-xs);
+  letter-spacing: 0.2px;
+  animation: fadeUp 0.7s ease both;
+}
+
+.hero__badge-dot {
+  width: 7px; height: 7px;
+  background: var(--teal);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(14,124,106,0.2);
+  animation: pulse 2.5s ease infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(14,124,106,0.2); }
+  50%       { box-shadow: 0 0 0 6px rgba(14,124,106,0.08); }
+}
+
+.hero__title {
+  font-size: clamp(42px, 5.5vw, 68px);
+  color: var(--coal);
+  max-width: 820px;
+  margin: 0 auto 24px;
+  animation: fadeUp 0.7s 0.08s ease both;
+}
+
+.hero__title--accent {
+  background: linear-gradient(120deg, var(--gold) 0%, var(--gold-mid) 60%, #e8b840 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero__sub {
+  font-size: 17.5px; font-weight: 400; line-height: 1.72;
+  color: var(--coal-40);
+  max-width: 580px; margin: 0 auto 56px;
+  animation: fadeUp 0.7s 0.16s ease both;
+}
+
+/* Stats row */
+.hero__stats {
+  display: inline-flex; align-items: center;
+  gap: 0;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  animation: fadeUp 0.7s 0.24s ease both;
+}
+
+.hero__stat {
+  padding: 16px 36px;
+  text-align: center;
+  border-right: 1px solid var(--border);
+}
+.hero__stat:last-child { border-right: none; }
+
+.hero__stat-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px; font-weight: 700;
+  color: var(--coal); letter-spacing: -0.4px;
+  line-height: 1;
+  display: block;
+}
+
+.hero__stat-label {
+  font-size: 11.5px; font-weight: 500;
+  color: var(--coal-20); text-transform: uppercase;
+  letter-spacing: 0.8px; margin-top: 5px;
+  display: block;
+}
+
+
+/* ═══════════════════════════════════════
+   PAGE CONTENT WRAPPER
+═══════════════════════════════════════ */
+.page {
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 0 28px 120px;
+}
+
+
+/* ═══════════════════════════════════════
+   SECTION HEADER
+═══════════════════════════════════════ */
+.sec-head {
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 22px;
+}
+
+.sec-head__num {
+  width: 28px; height: 28px;
+  background: var(--coal);
+  color: var(--white);
+  border-radius: var(--r-sm);
+  font-size: 11.5px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  letter-spacing: 0.3px;
+}
+
+.sec-head__title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 24px; font-weight: 700;
+  color: var(--coal); letter-spacing: -0.3px;
+}
+
+.sec-head__tag {
+  margin-left: auto;
+  font-size: 12px; font-weight: 600;
+  padding: 4px 13px; border-radius: 99px;
+  letter-spacing: 0.2px;
+}
+
+.sec-head__tag--ready {
+  background: var(--teal-light);
+  color: var(--teal);
+  border: 1px solid rgba(14,124,106,0.2);
+}
+
+.sec-block { margin-bottom: 40px; }
+
+
+/* ═══════════════════════════════════════
+   CARD BASE
+═══════════════════════════════════════ */
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+
+/* ═══════════════════════════════════════
+   INPUT FORM
+═══════════════════════════════════════ */
+.form__body { padding: 36px 40px 32px; }
+
+.fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 32px;
+}
+
+.field-full { grid-column: 1 / -1; }
+
+.form__group { display: flex; flex-direction: column; gap: 7px; }
+
+.form__label {
+  font-size: 12.5px; font-weight: 600;
+  color: var(--coal-60); letter-spacing: 0.4px;
+  text-transform: uppercase;
+  display: flex; align-items: center; gap: 6px;
+}
+
+.form__req {
+  color: var(--gold);
+  font-size: 16px; line-height: 1;
+}
+
+.form__hint {
+  font-size: 11px; font-weight: 400; font-style: italic;
+  color: var(--coal-20); text-transform: none; letter-spacing: 0;
+}
+
+.form__input {
+  height: 46px;
+  background: var(--coal-05);
+  border: 1.5px solid transparent;
+  border-radius: var(--r-sm);
+  padding: 0 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 400;
+  color: var(--coal);
+  transition: background 0.18s, border-color 0.18s, box-shadow 0.18s;
+  outline: none; width: 100%;
+}
+
+.form__input:hover { background: #e8edf3; }
+
+.form__input:focus {
+  background: var(--white);
+  border-color: var(--gold-mid);
+  box-shadow: 0 0 0 3px rgba(184,134,26,0.12);
+}
+
+.form__input::placeholder { color: var(--coal-20); }
+
+/* Optional section divider */
+.optional-section {
+  margin-top: 30px;
+  padding-top: 26px;
+  border-top: 1px dashed var(--border);
+}
+
+.optional-label {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1.4px;
+  color: var(--coal-20);
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 22px;
+}
+
+.optional-label::after {
+  content: ''; flex: 1; height: 1px; background: var(--border-soft);
+}
+
+/* Footer with submit */
+.form__footer {
+  padding: 20px 40px 22px;
+  background: var(--coal-05);
+  border-top: 1px solid var(--border-soft);
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+}
+
+.form__footnote {
+  font-size: 12px; color: var(--coal-20);
+  display: flex; align-items: center; gap: 8px;
+}
+
+.form__footnote-icon {
+  width: 15px; height: 15px;
+  stroke: var(--coal-20); fill: none; flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════
+   AREA BREAKDOWN (rooftop vs ground)
+═══════════════════════════════════════ */
+.area-breakdown {
+  margin-bottom: 22px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.area-row {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 14px;
+  row-gap: 0;
+  padding: 20px 24px 18px;
+  border-bottom: 1px solid var(--border-soft);
+  transition: background 0.15s;
+}
+
+.area-row:last-child { border-bottom: none; }
+.area-row:hover { background: var(--coal-05); }
+
+.area-row__icon {
+  grid-row: 1 / 3;
+  width: 44px; height: 44px;
+  border-radius: var(--r-sm);
+  background: var(--coal-05);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.area-row__body { grid-column: 2; }
+
+.area-row__title {
+  font-size: 13px; font-weight: 700;
+  color: var(--coal); margin-bottom: 6px;
+  letter-spacing: 0.1px;
+}
+
+.area-row__stats {
+  display: flex; align-items: center; gap: 0; flex-wrap: wrap;
+}
+
+.area-stat {
+  font-size: 13px; color: var(--coal-50);
+  padding-right: 14px;
+}
+
+.area-stat strong { color: var(--coal); font-weight: 700; }
+
+.area-stat__divider {
+  width: 1px; height: 14px;
+  background: var(--border);
+  margin-right: 14px;
+  display: inline-block; vertical-align: middle;
+}
+
+/* Progress bar */
+.area-row__bar {
+  grid-column: 2;
+  height: 4px;
+  background: var(--border-soft);
+  border-radius: 99px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.area-row__bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.8s cubic-bezier(0.16,1,0.3,1);
+}
+
+/* ═══════════════════════════════════════
+   WIND TURBINE SECTION
+═══════════════════════════════════════ */
+.wind-section {
+  margin-bottom: 22px;
+}
+
+.wind-section__head {
+  margin-bottom: 16px;
+}
+
+.wind-section__title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px; font-weight: 700;
+  color: var(--coal); letter-spacing: -0.2px;
+  margin-bottom: 5px;
+}
+
+.wind-section__sub {
+  font-size: 13px; color: var(--coal-40); line-height: 1.6;
+  max-width: 720px;
+}
+
+.wind-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+
+.wind-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  transition: box-shadow 0.2s, border-color 0.2s, transform 0.2s;
+  position: relative;
+}
+
+.wind-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #1557a0, #4a7fa5);
+}
+
+.wind-card:hover {
+  border-color: #4a7fa5;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-3px);
+}
+
+.wind-card__header {
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.wind-card__type-badge {
+  display: inline-block;
+  font-size: 9.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.9px;
+  color: var(--blue);
+  background: var(--blue-light);
+  padding: 3px 9px; border-radius: 99px;
+  margin-bottom: 8px;
+}
+
+.wind-card__name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px; font-weight: 700;
+  color: var(--coal); letter-spacing: -0.2px;
+  line-height: 1.2; margin-bottom: 4px;
+}
+
+.wind-card__desc {
+  font-size: 11px; color: var(--coal-40); line-height: 1.5;
+}
+
+.wind-card__body {
+  padding: 14px 16px;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  flex: 1;
+}
+
+.wind-stat {
+  display: flex; flex-direction: column; gap: 3px;
+}
+
+.wind-stat__label {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.8px;
+  color: var(--coal-20);
+}
+
+.wind-stat__val {
+  font-size: 13px; font-weight: 600;
+  color: var(--coal);
+  font-variant-numeric: tabular-nums;
+}
+
+.wind-card__footer {
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--coal-05);
+}
+
+.wind-card__best-for {
+  font-size: 11.5px; color: var(--coal-60);
+  margin-bottom: 5px; line-height: 1.5;
+}
+
+.wind-card__best-for strong { color: var(--coal); }
+
+.wind-card__note {
+  font-size: 11px; color: var(--coal-30);
+  line-height: 1.55; font-style: italic;
+}
+
+@media (max-width: 1100px) {
+  .wind-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 700px) {
+  .wind-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ── PANEL RATING SELECTOR ── */
+.panel-options {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.panel-option {
+  cursor: pointer;
+  display: block;
+}
+
+.panel-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.panel-option__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 14px 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--coal-05);
+  transition: all 0.18s;
+  text-align: center;
+}
+
+.panel-option:hover .panel-option__body {
+  background: #e8edf3;
+  border-color: var(--coal-20);
+}
+
+.panel-option.selected .panel-option__body,
+.panel-option input:checked ~ .panel-option__body {
+  background: var(--white);
+  border-color: var(--gold-mid);
+  box-shadow: 0 0 0 3px rgba(184,134,26,0.12);
+}
+
+.panel-option__watt {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--coal);
+  letter-spacing: -0.3px;
+  line-height: 1;
+}
+
+.panel-option.selected .panel-option__watt,
+.panel-option input:checked ~ .panel-option__body .panel-option__watt {
+  color: var(--gold);
+}
+
+.panel-option__desc {
+  font-size: 10.5px;
+  color: var(--coal-40);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+@media (max-width: 860px) {
+  .panel-options { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .panel-options { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Tighter hero without stats */
+.hero { padding: 140px 52px 60px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 600;
+  border: none; border-radius: var(--r-sm);
+  cursor: pointer; transition: all 0.2s;
+  white-space: nowrap; text-decoration: none;
+  letter-spacing: 0.2px;
+}
+
+.btn--primary {
+  background: linear-gradient(135deg, var(--gold) 0%, #c8921e 100%);
+  color: var(--white);
+  padding: 13px 34px;
+  box-shadow: 0 4px 18px rgba(184,134,26,0.35);
+}
+
+.btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(184,134,26,0.42);
+}
+
+.btn--primary:active { transform: translateY(0); }
+.btn--primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+/* Spinner */
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.spinner {
+  width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-top-color: var(--white);
+  border-radius: 50%;
+  animation: spin 0.65s linear infinite;
+  display: none;
+}
+
+
+/* ═══════════════════════════════════════
+   RESULTS AREA
+═══════════════════════════════════════ */
+.results-area { display: none; }
+.results-area.visible { display: block; }
+
+
+/* ═══════════════════════════════════════
+   RECOMMENDATION CARDS
+═══════════════════════════════════════ */
+.rec-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.rec-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 26px 18px 22px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s, box-shadow 0.22s, border-color 0.22s;
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.rec-card.in {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.4s ease, transform 0.4s ease,
+              box-shadow 0.22s, border-color 0.22s;
+}
+
+.rec-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--gold-mid);
+}
+
+/* Top accent bar */
+.rec-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 3px;
+}
+
+.rec-card--gold::before   { background: linear-gradient(90deg, var(--gold), var(--gold-mid)); }
+.rec-card--blue::before   { background: linear-gradient(90deg, var(--blue), #2e7dd4); }
+.rec-card--slate::before  { background: linear-gradient(90deg, var(--coal-60), var(--coal-40)); }
+.rec-card--teal::before   { background: linear-gradient(90deg, var(--teal), #14a88f); }
+.rec-card--steel::before  { background: linear-gradient(90deg, #4a7fa5, #6fa8cc); }
+
+/* Icon wrapper */
+.rec-card__icon {
+  width: 46px; height: 46px;
+  border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 16px;
+}
+
+.rec-card__icon svg {
+  display: block;
+}
+
+.rec-card__value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px; font-weight: 700;
+  color: var(--coal); letter-spacing: -0.5px;
+  line-height: 1; margin-bottom: 4px;
+}
+
+.rec-card__unit {
+  font-size: 10.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.9px;
+  color: var(--coal-20); margin-bottom: 10px;
+}
+
+.rec-card__label {
+  font-size: 12px; font-weight: 500;
+  color: var(--coal-40); line-height: 1.45;
+}
+
+
+/* ═══════════════════════════════════════
+   CHARTS
+═══════════════════════════════════════ */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 18px;
+}
+
+.chart-card__inner { padding: 28px 30px; }
+
+.chart-card__title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px; font-weight: 700;
+  color: var(--coal); letter-spacing: -0.2px;
+  margin-bottom: 3px;
+}
+
+.chart-card__sub {
+  font-size: 12.5px; color: var(--coal-20);
+  margin-bottom: 22px;
+}
+
+.chart-canvas-wrap { position: relative; height: 210px; }
+
+.chart-legend {
+  display: flex; gap: 20px; flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.legend-item {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--coal-40);
+}
+
+.legend-swatch {
+  width: 24px; height: 3px; border-radius: 99px; flex-shrink: 0;
+}
+
+/* Donut */
+.donut-wrap { position: relative; height: 210px; }
+
+.donut-center {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center; pointer-events: none;
+}
+
+.donut-center__pct {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 30px; font-weight: 700;
+  color: var(--coal); line-height: 1;
+}
+
+.donut-center__label {
+  font-size: 10.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.8px;
+  color: var(--coal-20); margin-top: 4px;
+}
+
+.donut-legend {
+  display: flex; flex-direction: column; gap: 10px;
+  margin-top: 18px;
+}
+
+.donut-legend-row {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12.5px;
+}
+
+.donut-legend-name {
+  display: flex; align-items: center; gap: 9px;
+  color: var(--coal-60);
+}
+
+.donut-legend-pip {
+  width: 10px; height: 10px;
+  border-radius: 3px; flex-shrink: 0;
+}
+
+.donut-legend-pct {
+  font-weight: 600; color: var(--coal);
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ═══════════════════════════════════════
+   COST BREAKDOWN
+═══════════════════════════════════════ */
+.cost-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+/* Table */
+.cost-table-card { overflow: hidden; }
+
+table { width: 100%; border-collapse: collapse; }
+
+.tbl-head th {
+  background: var(--coal-05);
+  padding: 12px 22px;
+  text-align: left;
+  font-size: 10.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px;
+  color: var(--coal-20);
+  border-bottom: 1px solid var(--border);
+}
+
+.tbl-head th:last-child { text-align: right; }
+
+tbody tr { transition: background 0.14s; }
+tbody tr:hover td { background: var(--coal-05); }
+
+tbody td {
+  padding: 13px 22px;
+  font-size: 13.5px; color: var(--coal);
+  border-bottom: 1px solid rgba(219,227,236,0.5);
+  vertical-align: middle;
+}
+
+tbody tr:last-child td { border-bottom: none; }
+tbody td:last-child { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.td-name { display: flex; align-items: center; gap: 11px; }
+
+.td-pip {
+  width: 8px; height: 8px;
+  border-radius: 2px; flex-shrink: 0;
+}
+
+.total-row td {
+  border-top: 1.5px solid rgba(184,134,26,0.25) !important;
+  border-bottom: none !important;
+  background: linear-gradient(90deg, rgba(184,134,26,0.04), rgba(200,146,30,0.03));
+  font-size: 14px; font-weight: 700;
+  padding: 15px 22px;
+}
+
+
+/* ── FINANCIAL CARD ── */
+.fin-card {
+  background: var(--coal);
+  border-radius: var(--r);
+  padding: 30px 28px;
+  color: var(--white);
+  display: flex; flex-direction: column;
+}
+
+.fin-card__head {
+  font-size: 10.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1.4px;
+  color: rgba(255,255,255,0.3);
+  margin-bottom: 26px;
+}
+
+.fin-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.fin-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+.fin-row--payback {
+  flex-direction: column; align-items: flex-start; gap: 8px;
+}
+
+.fin-key { font-size: 13px; color: rgba(255,255,255,0.45); }
+.fin-val { font-size: 14.5px; font-weight: 600; }
+
+.fin-badge {
+  font-size: 11.5px; font-weight: 700;
+  padding: 4px 12px; border-radius: 99px;
+  letter-spacing: 0.2px;
+}
+
+.fin-badge--ok   { background: rgba(14,124,106,0.2); color: #3dd4b4; }
+.fin-badge--over { background: rgba(184,50,50,0.2);  color: #f49090; }
+
+.fin-payback-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 36px; font-weight: 700;
+  background: linear-gradient(120deg, var(--gold-mid), #e8c060);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+
+
+/* ═══════════════════════════════════════
+   PAGE FOOTER
+═══════════════════════════════════════ */
+.page-footer {
+  background: var(--coal);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding: 30px 52px;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 20px;
+}
+
+.page-footer__copy {
+  font-size: 13px; color: rgba(255,255,255,0.3);
+}
+
+.page-footer__copy strong { color: rgba(255,255,255,0.6); }
+
+.page-footer__note {
+  font-size: 12px; color: rgba(255,255,255,0.2);
+  max-width: 420px; text-align: right; line-height: 1.6;
+}
+
+
+/* ═══════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.fade-up { animation: fadeUp 0.55s ease both; }
+.delay-1 { animation-delay: 0.06s; }
+.delay-2 { animation-delay: 0.12s; }
+.delay-3 { animation-delay: 0.18s; }
+
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════ */
+@media (max-width: 900px) {
+  .nav { padding: 0 20px; }
+  .nav__links { display: none; }
+
+  .hero { padding: 110px 20px 60px; }
+  .hero__stats { flex-wrap: wrap; border-radius: var(--r-sm); }
+  .hero__stat { padding: 14px 22px; }
+
+  .page { padding: 0 16px 80px; }
+  .fields-grid { grid-template-columns: 1fr; }
+  .rec-grid { grid-template-columns: repeat(2, 1fr); }
+  .charts-grid { grid-template-columns: 1fr; }
+  .cost-layout { grid-template-columns: 1fr; }
+  .form__body { padding: 24px 20px 20px; }
+  .form__footer { padding: 16px 20px; flex-direction: column; align-items: flex-start; }
+
+  .page-footer { flex-direction: column; text-align: center; padding: 24px 20px; }
+  .page-footer__note { text-align: center; }
+}
+
+@media (max-width: 600px) {
+  .rec-grid { grid-template-columns: 1fr 1fr; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     NAV
+══════════════════════════════════════ -->
+<nav class="nav">
+  <a class="nav__brand" href="#">
+    <div class="nav__logo">
+      <!-- Leaf / energy icon -->
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+           stroke="#b8861a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 22 L22 2"/>
+        <path d="M22 2 C22 2 14 2 8 8 C2 14 2 22 2 22 C2 22 10 20 16 14 C22 8 22 2 22 2Z"/>
+      </svg>
+    </div>
+    <span class="nav__wordmark">Smart<span>Renewable</span>Planner</span>
+  </a>
+
+  <nav class="nav__links">
+    <a class="nav__link" href="#">Solutions</a>
+    <a class="nav__link" href="#">Case Studies</a>
+    <a class="nav__link" href="#">Pricing</a>
+    <a class="nav__link" href="#">About</a>
+    <a class="nav__cta" href="#">Request Demo</a>
+  </nav>
+</nav>
+
+
+<!-- ══════════════════════════════════════
+     HERO
+══════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero__inner">
+
+    <div class="hero__badge">
+      <div class="hero__badge-dot"></div>
+      AI-Powered Renewable Energy Intelligence
+    </div>
+
+    <h1 class="hero__title display">
+      Plan your path to<br>
+      <span class="hero__title--accent">clean energy</span> with precision
+    </h1>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════
+     PAGE CONTENT
+══════════════════════════════════════ -->
+<main class="page">
+
+
+  <!-- ── SECTION 1: INPUT ── -->
+  <div class="sec-block fade-up">
+    <div class="sec-head">
+      <h2 class="sec-head__title">Planner Input Panel</h2>
+      <span class="sec-head__tag" style="margin-left:auto;font-size:12px;color:var(--coal-40);">
+        Fields marked * are required
+      </span>
+    </div>
+
+    <div class="card">
+      <div class="form__body">
+        <div class="fields-grid">
+
+          <!-- City -->
+          <div class="form__group field-full">
+            <label class="form__label" for="city">
+              City / Location <span class="form__req">*</span>
+            </label>
+            <input class="form__input" id="city" type="text"
+                   placeholder="e.g. Chennai, Tamil Nadu" autocomplete="off">
+          </div>
+
+          <!-- Demand -->
+          <div class="form__group">
+            <label class="form__label" for="demand">
+              Monthly Energy Demand <span class="form__req">*</span>
+              <span class="form__hint">kWh / month</span>
+            </label>
+            <input class="form__input" id="demand" type="number"
+                   placeholder="e.g. 10,000" min="1">
+          </div>
+
+          <!-- Target % -->
+          <div class="form__group">
+            <label class="form__label" for="target_pct">
+              Target Renewable Percentage <span class="form__req">*</span>
+              <span class="form__hint">%</span>
+            </label>
+            <input class="form__input" id="target_pct" type="number"
+                   placeholder="e.g. 50" min="1" max="100">
+          </div>
+
+          <!-- Roof area -->
+          <div class="form__group">
+            <label class="form__label" for="roof_area">
+              Available Roof Area <span class="form__req">*</span>
+              <span class="form__hint">m&sup2;</span>
+            </label>
+            <input class="form__input" id="roof_area" type="number"
+                   placeholder="e.g. 500" min="1">
+          </div>
+
+          <!-- Budget -->
+          <div class="form__group">
+            <label class="form__label" for="budget">
+              Available Budget <span class="form__req">*</span>
+              <span class="form__hint">INR</span>
+            </label>
+            <input class="form__input" id="budget" type="number"
+                   placeholder="e.g. 5,000,000" min="1">
+          </div>
+
+          <!-- Panel Rating -->
+          <div class="form__group field-full">
+            <label class="form__label" for="panel_rating">
+              Panel Rating <span class="form__req">*</span>
+              <span class="form__hint">Select module wattage</span>
+            </label>
+            <div class="panel-options" id="panelOptions">
+              <label class="panel-option">
+                <input type="radio" name="panel_rating" value="330" class="panel-radio">
+                <span class="panel-option__body">
+                  <span class="panel-option__watt">330 W</span>
+                  <span class="panel-option__desc">Poly-crystalline · Budget</span>
+                </span>
+              </label>
+              <label class="panel-option">
+                <input type="radio" name="panel_rating" value="400" class="panel-radio">
+                <span class="panel-option__body">
+                  <span class="panel-option__watt">400 W</span>
+                  <span class="panel-option__desc">Mono-PERC · Standard</span>
+                </span>
+              </label>
+              <label class="panel-option selected">
+                <input type="radio" name="panel_rating" value="550" class="panel-radio" checked>
+                <span class="panel-option__body">
+                  <span class="panel-option__watt">550 W</span>
+                  <span class="panel-option__desc">Mono-PERC Hi-MO · Recommended</span>
+                </span>
+              </label>
+              <label class="panel-option">
+                <input type="radio" name="panel_rating" value="650" class="panel-radio">
+                <span class="panel-option__body">
+                  <span class="panel-option__watt">650 W</span>
+                  <span class="panel-option__desc">TOPCon Bifacial · Premium</span>
+                </span>
+              </label>
+              <label class="panel-option">
+                <input type="radio" name="panel_rating" value="730" class="panel-radio">
+                <span class="panel-option__body">
+                  <span class="panel-option__watt">730 W</span>
+                  <span class="panel-option__desc">HJT Bifacial · High-efficiency</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Optional fields -->
+        <div class="optional-section">
+          <div class="optional-label">Optional Details</div>
+          <div class="fields-grid">
+
+            <div class="form__group">
+              <label class="form__label" for="ground_area">
+                Available Ground Area
+                <span class="form__hint">m&sup2;</span>
+              </label>
+              <input class="form__input" id="ground_area" type="number"
+                     placeholder="For ground-mounted arrays" min="0">
+            </div>
+
+            <div class="form__group">
+              <label class="form__label" for="floors">
+                Building Height / Floors
+              </label>
+              <input class="form__input" id="floors" type="number"
+                     placeholder="Number of floors" min="1">
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="form__footer">
+        <div class="form__footnote">
+          <svg class="form__footnote-icon" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          Data is processed securely and never stored on our servers.
+        </div>
+
+        <button class="btn btn--primary" id="genBtn" onclick="generatePlan()">
+          <span id="btnLabel">Generate Renewable Plan</span>
+          <div class="spinner" id="spinner"></div>
+          <!-- Arrow icon -->
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2.2"
+               stroke-linecap="round" stroke-linejoin="round"
+               id="btnArrow">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div><!-- /sec-block 1 -->
+
+
+  <!-- ══════════════════════════════════════
+       RESULTS (hidden until generated)
+  ══════════════════════════════════════ -->
+  <div class="results-area" id="resultsArea">
+
+
+    <!-- ── SECTION 2: RECOMMENDATION ── -->
+    <div class="sec-block">
+      <div class="sec-head">
+        <h2 class="sec-head__title">Renewable Recommendation Results</h2>
+        <span class="sec-head__tag sec-head__tag--ready" id="planTag"></span>
+      </div>
+
+      <!-- Metric cards -->
+      <div class="rec-grid" id="recGrid"></div>
+
+      <!-- Rooftop / Ground area breakdown -->
+      <div class="area-breakdown card" id="areaBreakdown" style="display:none;"></div>
+
+      <!-- Wind Turbine Recommendations (shown only when wind is Recommended) -->
+      <div class="wind-section" id="windSection" style="display:none;">
+        <div class="wind-section__head">
+          <div class="wind-section__title">Wind Turbine Options</div>
+          <div class="wind-section__sub" id="windSubtitle"></div>
+        </div>
+        <div class="wind-grid" id="windGrid"></div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-grid">
+
+        <!-- Line chart -->
+        <div class="card">
+          <div class="chart-card__inner">
+            <div class="chart-card__title">24-Hour Generation Profile</div>
+            <div class="chart-card__sub">Estimated output across a representative day</div>
+            <div class="chart-canvas-wrap">
+              <canvas id="lineChart"></canvas>
+            </div>
+            <div class="chart-legend">
+              <div class="legend-item">
+                <div class="legend-swatch" style="background:#b8861a;"></div>
+                Solar Generation
+              </div>
+              <div class="legend-item">
+                <div class="legend-swatch" style="background:#1557a0;"></div>
+                Wind Generation
+              </div>
+              <div class="legend-item">
+                <div class="legend-swatch"
+                     style="background:#b83232;
+                            background: repeating-linear-gradient(90deg,#b83232 0,#b83232 5px,transparent 5px,transparent 9px);
+                            height:2px; margin-top:4px;">
+                </div>
+                Load Demand
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Donut chart -->
+        <div class="card">
+          <div class="chart-card__inner">
+            <div class="chart-card__title">Energy Source Distribution</div>
+            <div class="chart-card__sub">Annual supply by source</div>
+            <div class="donut-wrap">
+              <canvas id="donutChart"></canvas>
+              <div class="donut-center">
+                <div class="donut-center__pct" id="donutCenter">—</div>
+                <div class="donut-center__label">Renewable</div>
+              </div>
+            </div>
+            <div class="donut-legend" id="donutLegend"></div>
+          </div>
+        </div>
+
+      </div><!-- /charts-grid -->
+    </div><!-- /sec-block 2 -->
+
+
+    <!-- ── SECTION 3: COST BREAKDOWN ── -->
+    <div class="sec-block">
+      <div class="sec-head">
+        <h2 class="sec-head__title">System Cost Breakdown</h2>
+      </div>
+
+      <div class="cost-layout">
+
+        <!-- Cost table -->
+        <div class="card cost-table-card">
+          <table>
+            <thead class="tbl-head">
+              <tr>
+                <th>Component</th>
+                <th>Cost (INR)</th>
+              </tr>
+            </thead>
+            <tbody id="costTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- Financial summary card -->
+        <div class="fin-card" id="finCard"></div>
+
+      </div>
+    </div><!-- /sec-block 3 -->
+
+
+  </div><!-- /results-area -->
+
+</main>
+
+
+<!-- ══════════════════════════════════════
+     FOOTER
+══════════════════════════════════════ -->
+<footer class="page-footer">
+  <div class="page-footer__copy">
+    &copy; 2025 <strong>Smart Renewable Planner</strong>. All rights reserved.
+  </div>
+  <div class="page-footer__note">
+    Results are indicative estimates based on standard irradiance data for India.
+    Consult a certified solar engineer for detailed project assessment and final specifications.
+  </div>
+</footer>
+
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+/* ─────────────────────────────────────────────
+   SMART RENEWABLE PLANNER  —  app.js
+───────────────────────────────────────────── */
+
+'use strict';
+
+let _lineChart  = null;
+let _donutChart = null;
+
+/* ── SVG icons ── */
+const ICONS = {
+  solar: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.78" y2="4.22"/></svg>`,
+  bolt:  `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  grid:  `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>`,
+  battery:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="6" y1="12" x2="12" y2="12"/></svg>`,
+  wind:  `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg>`,
+};
+
+/* ── Real-world panel prices per watt (India 2026, ₹/W incl. GST) ──
+   Sources: Bluebird Solar, Loom Solar, industry benchmarks
+   330W Poly:        ₹24/W  → ₹7,920  ≈ ₹8,000
+   400W Mono-PERC:   ₹26/W  → ₹10,400 ≈ ₹10,500
+   550W Mono-PERC Hi-MO: ₹27/W → ₹14,850 ≈ ₹15,000
+   650W TOPCon Bifacial:  ₹31/W → ₹20,150 ≈ ₹20,500
+   730W HJT Bifacial:     ₹35/W → ₹25,550 ≈ ₹25,500
+── */
+const PANEL_PRICE_PER_WATT = {
+  330:  24,
+  400:  26,
+  550:  27,
+  650:  31,
+  730:  35,
+};
+
+/* ── Wind turbine catalogue (India 2026, realistic pricing) ──
+   Based on: ₹75,000–₹1,00,000/kW rooftop; ₹70,000/kW small HAWT;
+   VAWT urban rooftop premium; hybrid systems include controller.
+── */
+const WIND_TURBINES = [
+  {
+    id: 'vawt_1kw',
+    name: 'VAWT — 1 kW',
+    type: 'Vertical Axis',
+    capacity_kw: 1,
+    desc: 'Rooftop / urban · omnidirectional · silent operation',
+    price_per_kw: 98000,   /* ₹98,000/kW installed */
+    min_wind_ms: 2.5,
+    best_for: 'Terraces, low-rise rooftops, tight spaces',
+    note: 'Captures wind from any direction; ideal for turbulent urban airflow',
+  },
+  {
+    id: 'hawt_3kw',
+    name: 'HAWT — 3 kW',
+    type: 'Horizontal Axis',
+    capacity_kw: 3,
+    desc: 'Pole-mounted · high efficiency · standard residential',
+    price_per_kw: 85000,   /* ₹85,000/kW installed */
+    min_wind_ms: 3.5,
+    best_for: 'Open rooftops, building terraces, 4+ floors',
+    note: 'Higher efficiency than VAWT; requires consistent wind direction',
+  },
+  {
+    id: 'hawt_5kw',
+    name: 'HAWT — 5 kW',
+    type: 'Horizontal Axis',
+    capacity_kw: 5,
+    desc: 'Commercial-grade · grid-tied · IEC certified',
+    price_per_kw: 82000,   /* ₹82,000/kW installed */
+    min_wind_ms: 4.0,
+    best_for: 'Commercial buildings, factories, 6+ floors',
+    note: 'Best cost-per-kW ratio; suitable for consistent coastal or elevated sites',
+  },
+  {
+    id: 'vawt_2kw_hybrid',
+    name: 'VAWT — 2 kW Hybrid',
+    type: 'Vertical Axis · Solar-Wind Hybrid',
+    capacity_kw: 2,
+    desc: 'Integrated solar-wind hybrid · smart controller',
+    price_per_kw: 110000,  /* ₹1,10,000/kW — hybrid premium */
+    min_wind_ms: 2.0,
+    best_for: 'Rooftops seeking 24-hour generation diversity',
+    note: 'Combined system with shared inverter; maximises generation during overcast periods',
+  },
+  {
+    id: 'hawt_10kw',
+    name: 'HAWT — 10 kW',
+    type: 'Horizontal Axis',
+    capacity_kw: 10,
+    desc: 'Industrial-scale · standalone mast · 3-phase output',
+    price_per_kw: 78000,   /* ₹78,000/kW installed */
+    min_wind_ms: 4.5,
+    best_for: 'Large commercial / industrial premises, open ground',
+    note: 'Requires dedicated foundation and structural clearance; highest annual yield',
+  },
+];
+
+/* ── Helpers ── */
+function inr(n) { return '\u20B9' + Math.round(n).toLocaleString('en-IN'); }
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+function staggerIn(selector) {
+  document.querySelectorAll(selector).forEach((el, i) => {
+    setTimeout(() => el.classList.add('in'), i * 80);
+  });
+}
+function flashError() {
+  const btn = document.getElementById('genBtn');
+  btn.style.background = 'linear-gradient(135deg,#b83232,#c84820)';
+  setTimeout(() => { btn.style.background = ''; }, 800);
+}
+
+/* ─────────────────────────────────────────────
+   MAIN: generatePlan
+───────────────────────────────────────────── */
+async function generatePlan() {
+  const city   = document.getElementById('city').value.trim();
+  const demand = parseFloat(document.getElementById('demand').value);
+  const tpct   = parseFloat(document.getElementById('target_pct').value);
+  const roof   = parseFloat(document.getElementById('roof_area').value);
+  const budget = parseFloat(document.getElementById('budget').value);
+  const checkedPanel = document.querySelector('input[name="panel_rating"]:checked');
+  const PANEL_W = checkedPanel ? parseInt(checkedPanel.value, 10) : 550;
+
+  if (!city || isNaN(demand) || isNaN(tpct) || isNaN(roof) || isNaN(budget)
+      || demand <= 0 || tpct <= 0 || tpct > 100 || roof <= 0 || budget <= 0) {
+    flashError(); return;
+  }
+
+  const btn = document.getElementById('genBtn');
+  const label = document.getElementById('btnLabel');
+  const spinner = document.getElementById('spinner');
+  btn.disabled = true;
+  label.style.display = 'none';
+  spinner.style.display = 'block';
+
+  await sleep(1500);
+
+  /* ── Computation ── */
+  const annual_demand  = demand * 12;
+  const needed_kwh     = annual_demand * (tpct / 100);
+  const SUN_HOURS      = 5.5;
+  const DERATE         = 0.80;
+  const annual_per_kwp = SUN_HOURS * 365 * DERATE;
+
+  /* ── Area-based panel fitting ──
+     Rooftop: ~8 m² per kWp (panels at ~15° tilt, accounting for row spacing)
+     Ground:  ~10 m² per kWp (wider row spacing + access paths)
+  ── */
+  const M2_PER_KWP_ROOF   = 8;
+  const M2_PER_KWP_GROUND = 10;
+  const KWP_PER_PANEL     = PANEL_W / 1000;
+
+  const roof_max_kwp    = roof / M2_PER_KWP_ROOF;
+  const ground_area_raw = parseFloat(document.getElementById('ground_area').value) || 0;
+  const ground_max_kwp  = ground_area_raw > 0 ? ground_area_raw / M2_PER_KWP_GROUND : 0;
+
+  /* Required total capacity */
+  const capacity_kw_needed = Math.max(1, Math.ceil(needed_kwh / annual_per_kwp));
+
+  /* Allocate: fill roof first, overflow to ground */
+  const roof_kw   = Math.min(roof_max_kwp,   capacity_kw_needed);
+  const ground_kw = ground_max_kwp > 0
+    ? Math.min(ground_max_kwp, Math.max(0, capacity_kw_needed - roof_kw))
+    : 0;
+  const capacity_kw = roof_kw + ground_kw;
+
+  const roof_panels   = Math.ceil(roof_kw   / KWP_PER_PANEL);
+  const ground_panels = Math.ceil(ground_kw / KWP_PER_PANEL);
+  const panels        = roof_panels + ground_panels;
+
+  const roof_gen   = Math.round(roof_kw   * annual_per_kwp);
+  const ground_gen = Math.round(ground_kw * annual_per_kwp);
+  const annual_gen = roof_gen + ground_gen;
+
+  const floors         = parseFloat(document.getElementById('floors').value) || 1;
+  const wind_feas      = floors >= 4 ? 'Recommended' : 'Optional';
+  const actual_pct     = Math.min(100, Math.round((annual_gen / annual_demand) * 100));
+
+  const p_solar = actual_pct;
+  const p_wind  = wind_feas === 'Recommended'
+    ? Math.min(14, Math.round(actual_pct * 0.18))
+    : Math.min(6,  Math.round(actual_pct * 0.06));
+  const p_grid  = Math.max(0, 100 - p_solar - p_wind);
+
+  /* ── Real panel cost: price_per_watt × wattage × panels ── */
+  const ppw         = PANEL_PRICE_PER_WATT[PANEL_W] || 27;
+  const cost_panels = Math.round(ppw * PANEL_W * panels);
+
+  /* Inverter: ₹7,000–9,000/kW depending on panel tier */
+  const inv_rate    = PANEL_W >= 650 ? 9000 : PANEL_W >= 550 ? 8000 : 7000;
+  const cost_inv    = Math.round(capacity_kw * inv_rate);
+
+  /* Mounting: heavier frames for bifacial/large panels */
+  const mount_rate  = PANEL_W >= 650 ? 4200 : 3500;
+  const cost_mount  = Math.round(capacity_kw * mount_rate);
+
+  const cost_elec   = Math.round(capacity_kw * 2000);
+  const cost_install= Math.round(capacity_kw * 3200);
+  const cost_mon    = Math.min(90000, 65000 + Math.round(capacity_kw * 120));
+  const total_cost  = cost_panels + cost_inv + cost_mount + cost_elec + cost_install + cost_mon;
+
+  const TARIFF  = 8;
+  const payback = (total_cost / (annual_gen * TARIFF)).toFixed(1);
+  const in_budget = total_cost <= budget;
+
+  btn.disabled = false;
+  label.style.display = 'inline';
+  spinner.style.display = 'none';
+
+  renderRecommendation({
+    capacity_kw, annual_gen, panels, panel_w: PANEL_W, wind_feas,
+    roof_kw:     +roof_kw.toFixed(1),
+    roof_panels,
+    roof_gen,
+    ground_kw:   +ground_kw.toFixed(1),
+    ground_panels,
+    ground_gen,
+    has_ground:  ground_kw > 0,
+  }, city);
+  renderWindTurbines(wind_feas, capacity_kw);
+  renderCharts(capacity_kw, annual_demand, p_solar, p_wind, p_grid, wind_feas);
+  renderCosts({
+    solar_panels: cost_panels, inverter: cost_inv,
+    mounting_structure: cost_mount, electrical_components: cost_elec,
+    installation: cost_install, monitoring_system: cost_mon,
+    total_cost,
+  }, budget, payback, in_budget);
+
+  const results = document.getElementById('resultsArea');
+  results.classList.add('visible');
+  setTimeout(() => results.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+}
+
+/* ── Panel option highlight ── */
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.panel-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.panel-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+    });
+  });
+});
+
+/* ─────────────────────────────────────────────
+   RENDER: Recommendation cards
+───────────────────────────────────────────── */
+function renderRecommendation(d, city) {
+  document.getElementById('planTag').textContent = city + ' \u2014 Plan Generated';
+
+  const CARD_BG = {
+    '--gold':   'rgba(184,134,26,0.1)',
+    '--blue':   'rgba(21,87,160,0.1)',
+    '--slate':  'rgba(58,79,100,0.08)',
+    '--teal':   'rgba(14,124,106,0.1)',
+    '--steel':  'rgba(74,127,165,0.1)',
+    '--orange': 'rgba(180,80,20,0.08)',
+    '--moss':   'rgba(60,110,40,0.08)',
+  };
+
+  /* Main summary cards (always shown) */
+  const mainCards = [
+    { mod:'--gold',  icon:ICONS.solar,   iconColor:'var(--gold)',   value:d.capacity_kw,                        unit:'kW',        label:'Total Solar Capacity' },
+    { mod:'--blue',  icon:ICONS.bolt,    iconColor:'var(--blue)',   value:d.annual_gen.toLocaleString('en-IN'), unit:'kWh / Year', label:'Annual Energy Generation' },
+    { mod:'--slate', icon:ICONS.grid,    iconColor:'var(--coal-60)',value:d.panels,                             unit:'Panels',     label:'Total Panels Required' },
+    { mod:'--teal',  icon:ICONS.battery, iconColor:'var(--teal)',   value:d.panel_w,                            unit:'W / Panel',  label:'Panel Rating' },
+    { mod:'--steel', icon:ICONS.wind,    iconColor:'#4a7fa5',       value:d.wind_feas,                          unit:'',           label:'Wind Feasibility' },
+  ];
+
+  document.getElementById('recGrid').innerHTML = mainCards.map((c, i) => `
+    <div class="rec-card rec-card${c.mod}" style="transition-delay:${i * 80}ms;">
+      <div class="rec-card__icon" style="background:${CARD_BG[c.mod]};color:${c.iconColor};">${c.icon}</div>
+      <div class="rec-card__value">${c.value}</div>
+      <div class="rec-card__unit">${c.unit || '&nbsp;'}</div>
+      <div class="rec-card__label">${c.label}</div>
+    </div>`).join('');
+
+  staggerIn('.rec-card');
+
+  /* ── Area breakdown section ── */
+  const breakdownEl = document.getElementById('areaBreakdown');
+
+  const roofIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`;
+  const groundIcon = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>`;
+
+  let html = `
+    <div class="area-row area-row--roof">
+      <div class="area-row__icon" style="color:#b8861a;">${roofIcon}</div>
+      <div class="area-row__body">
+        <div class="area-row__title">Rooftop Array</div>
+        <div class="area-row__stats">
+          <span class="area-stat"><strong>${d.roof_kw} kWp</strong> capacity</span>
+          <span class="area-stat__divider"></span>
+          <span class="area-stat"><strong>${d.roof_panels}</strong> panels</span>
+          <span class="area-stat__divider"></span>
+          <span class="area-stat"><strong>${d.roof_gen.toLocaleString('en-IN')} kWh</strong> / year</span>
+        </div>
+      </div>
+      <div class="area-row__bar">
+        <div class="area-row__bar-fill" style="width:${d.has_ground ? Math.round((d.roof_kw/d.capacity_kw)*100) : 100}%;background:linear-gradient(90deg,#b8861a,#d4a030);"></div>
+      </div>
+    </div>`;
+
+  if (d.has_ground) {
+    const gPct = Math.round((d.ground_kw / d.capacity_kw) * 100);
+    html += `
+    <div class="area-row area-row--ground">
+      <div class="area-row__icon" style="color:#0e7c6a;">${groundIcon}</div>
+      <div class="area-row__body">
+        <div class="area-row__title">Ground-Mounted Array</div>
+        <div class="area-row__stats">
+          <span class="area-stat"><strong>${d.ground_kw} kWp</strong> capacity</span>
+          <span class="area-stat__divider"></span>
+          <span class="area-stat"><strong>${d.ground_panels}</strong> panels</span>
+          <span class="area-stat__divider"></span>
+          <span class="area-stat"><strong>${d.ground_gen.toLocaleString('en-IN')} kWh</strong> / year</span>
+        </div>
+      </div>
+      <div class="area-row__bar">
+        <div class="area-row__bar-fill" style="width:${gPct}%;background:linear-gradient(90deg,#0e7c6a,#14a88f);"></div>
+      </div>
+    </div>`;
+  } else {
+    html += `
+    <div class="area-row area-row--na">
+      <div class="area-row__icon" style="color:var(--coal-20);">${groundIcon}</div>
+      <div class="area-row__body">
+        <div class="area-row__title" style="color:var(--coal-20);">Ground-Mounted Array</div>
+        <div class="area-row__stats"><span class="area-stat" style="color:var(--coal-20);">No ground area specified &mdash; enter an optional ground area to enable ground-mounted panels</span></div>
+      </div>
+    </div>`;
+  }
+
+  breakdownEl.innerHTML = html;
+  breakdownEl.style.display = 'block';
+}
+
+/* ─────────────────────────────────────────────
+   RENDER: Wind turbine recommendations
+───────────────────────────────────────────── */
+function renderWindTurbines(wind_feas, solar_cap_kw) {
+  const section = document.getElementById('windSection');
+
+  if (wind_feas !== 'Recommended') {
+    section.style.display = 'none';
+    return;
+  }
+
+  section.style.display = 'block';
+
+  /* Suggest turbines whose capacity is roughly 15–30% of solar capacity */
+  const target_kw = Math.max(1, Math.round(solar_cap_kw * 0.20));
+
+  document.getElementById('windSubtitle').textContent =
+    `Based on your building height, wind augmentation is viable. `
+    + `A supplementary wind capacity of ~${target_kw}\u2013${target_kw * 2} kW is suggested alongside your solar array.`;
+
+  document.getElementById('windGrid').innerHTML = WIND_TURBINES.map((t, i) => {
+    const unit_cost = Math.round(t.price_per_kw * t.capacity_kw);
+    /* Scale to target: how many units would cover ~target_kw */
+    const units = Math.max(1, Math.round(target_kw / t.capacity_kw));
+    const total  = unit_cost * units;
+
+    return `
+    <div class="wind-card" style="animation:fadeUp 0.45s ${i * 0.08}s ease both;">
+      <div class="wind-card__header">
+        <div class="wind-card__type-badge">${t.type}</div>
+        <div class="wind-card__name">${t.name}</div>
+        <div class="wind-card__desc">${t.desc}</div>
+      </div>
+      <div class="wind-card__body">
+        <div class="wind-stat">
+          <span class="wind-stat__label">Capacity</span>
+          <span class="wind-stat__val">${t.capacity_kw} kW</span>
+        </div>
+        <div class="wind-stat">
+          <span class="wind-stat__label">Min. Wind Speed</span>
+          <span class="wind-stat__val">${t.min_wind_ms} m/s</span>
+        </div>
+        <div class="wind-stat">
+          <span class="wind-stat__label">Cost / Unit</span>
+          <span class="wind-stat__val">${inr(unit_cost)}</span>
+        </div>
+        <div class="wind-stat">
+          <span class="wind-stat__label">Units for ~${target_kw} kW</span>
+          <span class="wind-stat__val">${units} unit${units > 1 ? 's' : ''} &mdash; ${inr(total)}</span>
+        </div>
+      </div>
+      <div class="wind-card__footer">
+        <div class="wind-card__best-for"><strong>Best for:</strong> ${t.best_for}</div>
+        <div class="wind-card__note">${t.note}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ─────────────────────────────────────────────
+   RENDER: Charts
+───────────────────────────────────────────── */
+function renderCharts(cap, annual_demand, ps, pw, pg, wind_feas) {
+  const HOURS = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2,'0')}:00`);
+
+  const solarData = HOURS.map((_, h) => {
+    if (h < 6 || h > 19) return 0;
+    const x = (h - 12.5) / 3.8;
+    return +(Math.max(0, cap * Math.exp(-x * x) * 0.9)).toFixed(2);
+  });
+
+  const windBase = wind_feas === 'Recommended' ? 0.26 : 0.09;
+  const windData = HOURS.map((_, h) =>
+    +(cap * windBase * (0.6 + 0.4 * Math.sin(h * 0.6 + 1.2))).toFixed(2));
+
+  const avg = annual_demand / 365 / 24;
+  const loadData = HOURS.map((_, h) => {
+    let f = 0.58;
+    if (h >= 6 && h <= 9)   f = 0.78 + (h - 6) * 0.04;
+    if (h >= 10 && h <= 15) f = 0.74;
+    if (h >= 16 && h <= 21) f = 0.90 + (h === 19 || h === 20 ? 0.08 : 0);
+    if (h >= 22 || h <= 4)  f = 0.40;
+    return +(avg * f).toFixed(2);
+  });
+
+  if (_lineChart) _lineChart.destroy();
+  _lineChart = new Chart(document.getElementById('lineChart').getContext('2d'), {
+    type: 'line',
+    data: { labels: HOURS, datasets: [
+      { label:'Solar Generation', data:solarData, borderColor:'#b8861a', backgroundColor:'rgba(184,134,26,0.07)', borderWidth:2, tension:0.42, pointRadius:0, fill:true },
+      { label:'Wind Generation',  data:windData,  borderColor:'#1557a0', backgroundColor:'rgba(21,87,160,0.05)',   borderWidth:2, tension:0.42, pointRadius:0, fill:true },
+      { label:'Load Demand',      data:loadData,  borderColor:'#b83232', borderDash:[5,4], borderWidth:2, tension:0.42, pointRadius:0, fill:false },
+    ]},
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      interaction:{ mode:'index', intersect:false },
+      plugins:{ legend:{ display:false }, tooltip:{
+        backgroundColor:'#0c1520',
+        titleFont:{ family:'DM Sans', size:12, weight:'600' },
+        bodyFont:{ family:'DM Sans', size:12 },
+        padding:12, cornerRadius:8,
+        callbacks:{ label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)} kW` },
+      }},
+      scales:{
+        x:{ ticks:{ font:{family:'DM Sans',size:10}, color:'#a8bccc', maxTicksLimit:9 }, grid:{ color:'rgba(12,21,32,0.04)' }, border:{ display:false } },
+        y:{ ticks:{ font:{family:'DM Sans',size:10}, color:'#a8bccc' }, grid:{ color:'rgba(12,21,32,0.04)' }, border:{ display:false } },
+      },
+    },
+  });
+
+  if (_donutChart) _donutChart.destroy();
+  _donutChart = new Chart(document.getElementById('donutChart').getContext('2d'), {
+    type:'doughnut',
+    data:{ labels:['Solar','Wind','Grid'], datasets:[{
+      data:[ps,pw,pg],
+      backgroundColor:['#b8861a','#1557a0','#dbe3ec'],
+      borderColor:['#fff','#fff','#fff'],
+      borderWidth:3, hoverOffset:8,
+    }]},
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'70%',
+      plugins:{ legend:{ display:false }, tooltip:{
+        backgroundColor:'#0c1520', bodyFont:{ family:'DM Sans', size:12 },
+        padding:10, cornerRadius:8,
+        callbacks:{ label: ctx => ` ${ctx.label}: ${ctx.parsed}%` },
+      }},
+    },
+  });
+
+  document.getElementById('donutCenter').textContent = (ps + pw) + '%';
+  document.getElementById('donutLegend').innerHTML = [
+    { color:'#b8861a', label:'Solar', pct:ps },
+    { color:'#1557a0', label:'Wind',  pct:pw },
+    { color:'#dbe3ec', label:'Grid',  pct:pg },
+  ].map(r => `
+    <div class="donut-legend-row">
+      <div class="donut-legend-name"><div class="donut-legend-pip" style="background:${r.color};"></div>${r.label}</div>
+      <div class="donut-legend-pct">${r.pct}%</div>
+    </div>`).join('');
+}
+
+/* ─────────────────────────────────────────────
+   RENDER: Cost breakdown
+───────────────────────────────────────────── */
+const COST_META = [
+  { key:'solar_panels',          label:'Solar Panels',          color:'#b8861a' },
+  { key:'inverter',              label:'Inverter',              color:'#1557a0' },
+  { key:'mounting_structure',    label:'Mounting Structure',    color:'#0e7c6a' },
+  { key:'electrical_components', label:'Electrical Components', color:'#5a7090' },
+  { key:'installation',          label:'Installation',          color:'#4a7fa5' },
+  { key:'monitoring_system',     label:'Monitoring System',     color:'#8a6aaa' },
+];
+
+function renderCosts(costs, budget, payback, in_budget) {
+  document.getElementById('costTableBody').innerHTML =
+    COST_META.map(m => `
+      <tr>
+        <td><div class="td-name"><div class="td-pip" style="background:${m.color};"></div>${m.label}</div></td>
+        <td>${inr(costs[m.key])}</td>
+      </tr>`).join('')
+    + `<tr class="total-row">
+        <td><strong>Total System Cost</strong></td>
+        <td><strong>${inr(costs.total_cost)}</strong></td>
+       </tr>`;
+
+  document.getElementById('finCard').innerHTML = `
+    <div class="fin-card__head">Financial Summary</div>
+    <div class="fin-row">
+      <span class="fin-key">Available Budget</span>
+      <span class="fin-val">${inr(budget)}</span>
+    </div>
+    <div class="fin-row">
+      <span class="fin-key">Estimated System Cost</span>
+      <span class="fin-val">${inr(costs.total_cost)}</span>
+    </div>
+    <div class="fin-row">
+      <span class="fin-key">Budget Status</span>
+      <span class="fin-badge ${in_budget ? 'fin-badge--ok' : 'fin-badge--over'}">
+        ${in_budget ? 'Within Budget' : 'Exceeds Budget'}
+      </span>
+    </div>
+    <div class="fin-row fin-row--payback">
+      <span class="fin-key">Estimated Payback Period</span>
+      <span class="fin-payback-num">${payback} Years</span>
+    </div>`;
+}
+
+</script>
+
+</body>
+</html>
